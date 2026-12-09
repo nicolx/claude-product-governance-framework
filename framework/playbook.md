@@ -358,6 +358,15 @@ mai un'automazione.** Un'automazione può:
 Non può: sostituire in silenzio un valore umano con uno "più aggiornato",
 né riproporre ciò che il PM ha esplicitamente tolto.
 
+Lo stesso vale per il contesto aziendale: un aggiornamento di routine
+applicato da `context-watch` riscrive solo le informazioni che vengono
+dal documento rinfrescato, mai quelle di un'altra fonte o dichiarate dal
+PM. Gli oggetti nello strumento di analytics seguono invece una regola
+loro, decisa apposta: `path-watch` può modificare anche oggetti creati da
+altri purché la modifica sia reversibile e finisca nel recap con
+prima/dopo; tutto ciò che è irreversibile chiede conferma (vedi "Path da
+monitorare").
+
 Come si distingue un valore umano da uno automatico, senza un marcatore
 su ogni campo:
 

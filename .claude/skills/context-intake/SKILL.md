@@ -129,6 +129,16 @@ domanda in più.
    > valle (recap al PM + commit revertibile). Un cambiamento **materiale**
    > non arriva mai qui in auto-apply: `context-watch` lo manda in
    > `pending/`.
+   >
+   > In auto-apply riscrivi **solo le informazioni che citano come fonte
+   > lo stesso documento** che stai rinfrescando. Ciò che nella sezione
+   > viene da un'altra fonte (un altro documento, un drop, una
+   > dichiarazione del PM) non si tocca (playbook, "La provenienza dei
+   > campi: ciò che ha detto una persona vince"). Se il dato nuovo
+   > contraddice un'informazione di un'altra fonte, non è più un
+   > aggiornamento di routine: non scriverla, segnala la contraddizione
+   > nel recap di `context-watch` (fonte, dato vecchio, dato nuovo) e
+   > lascia decidere il PM.
 
 6. **Dopo la conferma**, scrivi/aggiorna il file `context/*.md`. Poi:
    - se l'elemento era un **file droppato** in `context/` (caso 1),

@@ -54,6 +54,20 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-contesto-routine-per-fonte · L'aggiornamento automatico del contesto tocca solo le informazioni del documento rinfrescato
+
+- **Impatto**: nessuna
+- **Cosa cambia**: quando `context-watch` applica da solo un
+  aggiornamento di routine, `context-intake` riscrive in `context/*.md`
+  solo le informazioni che citano come fonte quel documento. Ciò che
+  viene da un'altra fonte o da una dichiarazione del PM resta com'è. Se
+  il dato nuovo lo contraddice, non si scrive: la contraddizione va nel
+  recap e decide il PM.
+- **Cosa fare nell'istanza**: niente.
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-12-09-scadenze-divergenti-jira · La scadenza di una card Jira non sovrascrive più quella dell'idea: viene segnalata
 
 - **Impatto**: nessuna
