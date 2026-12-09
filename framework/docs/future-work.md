@@ -196,11 +196,13 @@ una query libera derivata dal contenuto di un'idea.
 **Scrittura sullo strumento di analytics: FATTO** (2026-10-18)
 (`metrics.paths.write`, `path-watch` passo 6): crea o riusa e allinea il
 funnel/report salvato di un path, aggiunge gli eventi mancanti come
-pianificati — anche su oggetti creati da altri. Il criterio è la
-**reversibilità**, non la proprietà: ogni modifica registra prima lo
-stato precedente (`analytics_changes`) e si applica; ogni azione
-irreversibile o che tocca i dati storici chiede una conferma esplicita
-del PM per quella modifica. La distinzione con i punti fermi sopra: i
+pianificati. Contano la **proprietà** e la **reversibilità**: sugli
+oggetti creati dal framework ogni modifica registra prima lo stato
+precedente (`analytics_changes`) e si applica; gli oggetti creati da
+altri si riusano, ma si modificano solo su conferma esplicita del PM
+(2026-12-09, "La provenienza dei campi"); ogni azione irreversibile o
+che tocca i dati storici chiede una conferma esplicita del PM per quella
+modifica. La distinzione con i punti fermi sopra: i
 **dati** (warehouse, DB, eventi e utenti raccolti) non si scrivono né si
 cancellano come effetto del giro — solo, eventualmente, su conferma
 esplicita; la **configurazione di osservazione** dello strumento (report,

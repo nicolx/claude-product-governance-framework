@@ -54,6 +54,27 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-analytics-oggetti-altrui-su-conferma · path-watch non modifica più gli oggetti di altri nello strumento di analytics senza chiedere
+
+- **Impatto**: nessuna
+- **Cosa cambia**: `path-watch` continua a riusare funnel, report ed
+  eventi creati da altri, ma per **modificarli** (anche in modo
+  reversibile) chiede prima un sì esplicito al PM, modifica per
+  modifica. Senza PM in conversazione (sweep in background, giro
+  schedulato) la modifica resta una proposta nel recap, da confermare al
+  checkpoint del Backlog Refinement. Se il PM dice no, il framework crea
+  un oggetto suo invece di cambiare quello altrui. Sugli oggetti creati
+  dal framework e sui grafici gestiti della dashboard per Product Line
+  non cambia nulla. Prima queste modifiche si applicavano da sole e
+  finivano solo nel recap.
+- **Cosa fare nell'istanza**: niente. Facoltativo: se in
+  `.claude/settings.local.json` ci sono tool di scrittura della fonte
+  metriche pre-autorizzati, restano validi — la conferma la chiede la
+  skill in conversazione.
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-12-09-contesto-routine-per-fonte · L'aggiornamento automatico del contesto tocca solo le informazioni del documento rinfrescato
 
 - **Impatto**: nessuna

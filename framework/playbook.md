@@ -361,11 +361,10 @@ né riproporre ciò che il PM ha esplicitamente tolto.
 Lo stesso vale per il contesto aziendale: un aggiornamento di routine
 applicato da `context-watch` riscrive solo le informazioni che vengono
 dal documento rinfrescato, mai quelle di un'altra fonte o dichiarate dal
-PM. Gli oggetti nello strumento di analytics seguono invece una regola
-loro, decisa apposta: `path-watch` può modificare anche oggetti creati da
-altri purché la modifica sia reversibile e finisca nel recap con
-prima/dopo; tutto ciò che è irreversibile chiede conferma (vedi "Path da
-monitorare").
+PM. E vale fuori dal repo: nello strumento di analytics `path-watch`
+riusa liberamente gli oggetti creati da altri, ma per modificarli chiede
+prima un sì esplicito del PM, anche quando la modifica è reversibile
+(vedi "Path da monitorare").
 
 Come si distingue un valore umano da uno automatico, senza un marcatore
 su ogni campo:
@@ -3347,13 +3346,18 @@ peggiorare. Skill `path-watch`, blocco `monitoring` di `idea.yaml`.
   il tool la prevede), o riusa e allinea quello che c'è già, e aggiunge
   gli eventi mancanti come *pianificati* nel piano di tracciamento. Lo
   strumento però è condiviso — analisti, growth, altri team ci lavorano
-  già. Il criterio non è *di chi è* un oggetto, ma **se la modifica si
+  già. Contano due cose, **di chi è** un oggetto e **se la modifica si
   può annullare**:
-  - **reversibile → si fa**, anche su un oggetto creato da altri: prima
-    di scrivere si registra lo stato precedente (versione del tool o
-    definizione completa) in `analytics_changes` sul path, così ogni
-    modifica si può annullare; le modifiche al lavoro di altri vanno
-    comunque nel recap, con prima/dopo;
+  - **oggetto creato dal framework, modifica reversibile → si fa**:
+    prima di scrivere si registra lo stato precedente (versione del tool
+    o definizione completa) in `analytics_changes` sul path, così ogni
+    modifica si può annullare;
+  - **oggetto creato da altri → si riusa, ma si modifica solo su
+    conferma esplicita del PM**, per quella singola modifica, anche se
+    reversibile: è il lavoro di una persona, e chi lo usa non deve
+    trovarlo cambiato a sorpresa (vedi "La provenienza dei campi"). Senza
+    il PM in conversazione resta una proposta; se il PM dice no, il
+    framework crea un oggetto suo invece di cambiare quello altrui;
   - **irreversibile o che tocca lo storico → conferma esplicita prima**,
     per quella singola modifica: eliminare oggetti, unire/bloccare/
     rinominare eventi o proprietà, inviare o cancellare dati, cambiare

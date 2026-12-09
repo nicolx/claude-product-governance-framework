@@ -207,10 +207,10 @@ per raccogliere:
    da monitorare, trovati nel catalogo dell'analytics, leggendone una
    baseline aggregata, e li applicherà anche **nello strumento**
    (funnel/report salvato creato o riusato e allineato, eventi mancanti
-   come pianificati), anche su oggetti creati da altri ma solo con
-   modifiche reversibili, chiedendo conferma esplicita prima di ogni
-   azione irreversibile (`metrics.paths.write`, skill `path-watch`
-   passo 6). Chiedi se tenerlo attivo (`enabled: false` per
+   come pianificati), con modifiche solo reversibili sugli oggetti
+   creati dal framework e una conferma esplicita prima di modificare un
+   oggetto creato da altri o di fare un'azione irreversibile
+   (`metrics.paths.write`, skill `path-watch` passo 6). Chiedi se tenerlo attivo (`enabled: false` per
    spegnerlo), se lo strumento va lasciato in sola lettura
    (`write.enabled: false`) e se c'è una **cartella/spazio dedicato** dove
    mettere gli oggetti creati (`write.folder` — consigliato: tiene il

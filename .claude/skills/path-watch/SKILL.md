@@ -1,6 +1,6 @@
 ---
 name: path-watch
-description: Quando l'istanza è collegata a una fonte analytics (blocco metrics in .governance/config.yaml), suggerisce per ogni idea attiva i path utente da monitorare (funnel, sequenze di pagine/schermate/eventi) trovati nel catalogo reale dell'analytics e nel codice di apps/, e li APPLICA — sull'idea (blocco monitoring.paths, con una baseline aggregata) e nello strumento di analytics (crea il funnel/report salvato del path o allinea uno esistente, pianifica gli eventi mancanti, tiene allineata una dashboard per Product Line con i path delle sue idee attive) — anche su oggetti creati da altri, purché in modo reversibile e senza toccare i dati storici; ogni azione irreversibile chiede conferma esplicita prima. Tiene vivi i path nel tempo — promuove quelli "da strumentare" quando gli eventi compaiono, segnala quelli rotti — e fornisce a measurement-watch il riferimento per le letture automatiche. Gira dentro idea-intake/inbox-triage/prd-draft, nella sweep del Backlog Refinement, e standalone.
+description: Quando l'istanza è collegata a una fonte analytics (blocco metrics in .governance/config.yaml), suggerisce per ogni idea attiva i path utente da monitorare (funnel, sequenze di pagine/schermate/eventi) trovati nel catalogo reale dell'analytics e nel codice di apps/, e li APPLICA — sull'idea (blocco monitoring.paths, con una baseline aggregata) e nello strumento di analytics (crea il funnel/report salvato del path o allinea uno esistente, pianifica gli eventi mancanti, tiene allineata una dashboard per Product Line con i path delle sue idee attive) — in modo reversibile e senza toccare i dati storici; riusa gli oggetti creati da altri ma li modifica solo su conferma esplicita del PM, e ogni azione irreversibile chiede conferma prima. Tiene vivi i path nel tempo — promuove quelli "da strumentare" quando gli eventi compaiono, segnala quelli rotti — e fornisce a measurement-watch il riferimento per le letture automatiche. Gira dentro idea-intake/inbox-triage/prd-draft, nella sweep del Backlog Refinement, e standalone.
 ---
 
 # path-watch
@@ -26,10 +26,14 @@ motivo: da quel momento non viene più riproposto).
 **Non danneggiare il lavoro esistente.** Lo strumento di analytics è
 condiviso con chi ci lavora già (analisti, growth, altri team): report,
 dashboard, coorti ed eventi esistenti sono lavoro di altri, e qualcuno ci
-fa affidamento. Il framework può modificarli, ma solo in modo
-**reversibile** (con lo stato precedente registrato) e **senza toccare i
-dati storici**; tutto ciò che è irreversibile chiede una conferma
-esplicita del PM prima di essere fatto — regole al passo 6.
+fa affidamento. Il framework li **riusa** liberamente (leggerli e
+collegarli a un path non li cambia), ma **non li modifica senza una
+conferma esplicita del PM prima**, per quella singola modifica: ciò che
+ha fatto una persona non lo cambia un'automazione (playbook, "La
+provenienza dei campi"). Sugli oggetti creati da lui il framework lavora
+da solo, purché in modo **reversibile** (con lo stato precedente
+registrato) e **senza toccare i dati storici**; tutto ciò che è
+irreversibile chiede conferma anche lì — regole al passo 6.
 
 ## Prerequisiti
 
@@ -167,16 +171,19 @@ esplicita del PM prima di essere fatto — regole al passo 6.
    vedi `prd-draft` passo 7).
 
 6. **Applica nello strumento di analytics** (solo con
-   `metrics.paths.write.enabled` diverso da `false`). Il criterio non è
-   *di chi è* l'oggetto, ma **se la modifica si può annullare**: il
-   framework può lavorare anche su oggetti creati da altri, purché non
-   distrugga dati storici e non faccia nulla di irreversibile senza una
-   conferma esplicita.
+   `metrics.paths.write.enabled` diverso da `false`). Due criteri, che
+   si sommano: **di chi è** l'oggetto e **se la modifica si può
+   annullare**. Sugli oggetti creati dal framework, una modifica
+   reversibile si applica da sola; su quelli creati da altri, **ogni**
+   modifica — anche reversibile — chiede prima un sì esplicito del PM.
+   Ciò che è irreversibile chiede conferma sempre. Creare un oggetto
+   nuovo o riusarne uno esistente senza cambiarlo non modifica il lavoro
+   di nessuno: si fa da solo.
 
    **Cosa fa:**
    - **Path `active` senza `analytics_ref`** → se un oggetto esistente
-     copre il flusso, lo **riusa** (e, se serve allinearlo agli step del
-     path, lo modifica secondo le regole sotto); altrimenti crea il
+     copre il flusso, lo **riusa** (se serve allinearlo agli step del
+     path ed è di altri, la modifica chiede conferma — sotto); altrimenti crea il
      funnel/report salvato (`kind` → il tipo di oggetto più vicino che il
      tool offre). Nome `[{short_ref o slug}] {label}`; nella descrizione,
      se il tool la prevede, il link/percorso dell'idea e "path-watch —
@@ -189,7 +196,9 @@ esplicita del PM prima di essere fatto — regole al passo 6.
      (registrato in `planned_events`); se esiste già, riusalo.
    - **Path i cui `steps` sono cambiati** (rifinitura in `prd-draft`,
      promozione, step rinominato nel catalogo) → aggiorna la definizione
-     dell'oggetto collegato, chiunque l'abbia creato.
+     dell'oggetto collegato: da solo se l'ha creato il framework
+     (`analytics_created_by_framework: true`), su conferma se è di
+     altri.
 
    **Reversibile → si applica, registrando come tornare indietro.** Una
    modifica è reversibile solo se **prima di farla** hai una delle due:
@@ -204,16 +213,32 @@ esplicita del PM prima di essere fatto — regole al passo 6.
    path (`at`, `object_ref`, `action`, `object_owner`: `framework` |
    `others`, `before`: versione del tool o definizione salvata) — è ciò
    che permette di annullarla e a `rollback-ceremony` di ripristinarla.
-   Nessuna conferma preventiva, ma **ogni modifica a un oggetto creato da
-   altri va nel recap** con prima/dopo e il link: chi lo usa deve poterlo
-   sapere.
+   Nessuna conferma preventiva **solo per gli oggetti creati dal
+   framework**.
+
+   **Oggetto creato da altri → conferma esplicita prima, anche se
+   reversibile.** Report, funnel, dashboard, coorti ed eventi che il
+   framework non ha creato (`analytics_created_by_framework: false`,
+   `object_owner: others`) sono il lavoro di una persona. Per ciascuna
+   modifica mostra al PM in conversazione l'oggetto (nome, link, chi
+   l'ha creato se il tool lo espone), il prima/dopo e perché serve;
+   procedi solo su un sì per quella modifica, non per categoria. Salva
+   comunque lo stato precedente come sopra e registra `confirmed_by`
+   (chiesto, mai presunto). Se il PM dice no, il path resta applicato su
+   `idea.yaml` con l'oggetto com'è: se non copre più gli step, crea un
+   oggetto del framework al suo posto (`[{short_ref o slug}] {label}`)
+   invece di insistere. Senza PM in conversazione (sweep in background,
+   giro schedulato) **non** eseguirla: resta una proposta nel recap, da
+   confermare al checkpoint. Aggiungere un evento **nuovo** come
+   pianificato non modifica il lavoro di altri; cambiare descrizione o
+   tag di un evento esistente sì.
 
    **Irreversibile o che tocca lo storico → conferma esplicita prima,
    sempre.** Rientra qui tutto ciò dopo cui non si torna allo stato
    esatto di prima, o che cambia/perde dati già raccolti:
    - eliminare un oggetto (report, funnel, dashboard, coorte), salvo che
-     il tool lo metta in un cestino da cui si ripristina — e anche
-     allora, se è un oggetto **creato da altri**, chiedi;
+     il tool lo metta in un cestino da cui si ripristina (e anche allora,
+     se è di altri, chiedi: vale la regola sopra);
    - unire, nascondere, bloccare, rinominare o eliminare **eventi o
      proprietà** (cambia come lo storico viene letto o smette di
      raccoglierlo), modificare regole di trasformazione/ingestione;
@@ -286,8 +311,12 @@ esplicita del PM prima di essere fatto — regole al passo 6.
      `analytics_dashboard.changes` (append-only, stessa forma di
      `analytics_changes`). Eliminare la dashboard, o modificarla senza
      poterne salvare lo stato, è irreversibile → conferma esplicita.
-     Le modifiche a una dashboard `created_by_framework: false` vanno
-     nel recap con prima/dopo.
+     Una dashboard `created_by_framework: false` l'ha indicata il PM
+     come destinazione dei grafici del framework: aggiungere, aggiornare
+     o togliere i grafici di `managed_charts` è già autorizzato da quella
+     scelta e non chiede conferma, ma va nel recap con prima/dopo. Ogni
+     altra modifica a quella dashboard (layout, titolo, filtri, grafici
+     altrui) chiede conferma come un oggetto di altri.
    - Scrivi `analytics_dashboard.last_synced_at`. È una scrittura su un
      dato di riferimento condiviso (`product-lines.yaml`), diretta, senza
      approvazione — come il resto del giro.
@@ -298,10 +327,12 @@ esplicita del PM prima di essere fatto — regole al passo 6.
    R · I · C · E e RICE ("—" + motivo se senza RICE), poi:
    - **applicati** in questo giro (path, `kind`, baseline letta);
    - **nello strumento**: oggetti creati (nome + link), riusati,
-     modificati — **in evidenza quelli creati da altri**, con prima/dopo
-     e come annullare —, eventi pianificati, scritture fallite;
-   - **modifiche irreversibili in attesa di conferma** (cosa cambia, cosa
-     si perde, chi ne è toccato), se non confermate in conversazione;
+     modificati (con prima/dopo e come annullare; per quelli creati da
+     altri, chi ha confermato), eventi pianificati, scritture fallite;
+   - **modifiche in attesa di conferma**, se non confermate in
+     conversazione: quelle su oggetti creati da altri (oggetto, link,
+     prima/dopo, perché serve) e quelle irreversibili (cosa cambia, cosa
+     si perde, chi ne è toccato);
    - **dashboard per Product Line**: link, grafici aggiunti/tolti in
      questo giro;
    - **da strumentare** (path + `missing_steps`) — con un'enfasi in più
@@ -337,12 +368,12 @@ esplicita del PM prima di essere fatto — regole al passo 6.
   (eliminazioni, merge/blocco/rinomina di eventi e proprietà, dati,
   impostazioni di progetto) senza un sì esplicito del PM per quella
   specifica modifica — mai per categoria, mai in background.
-- Non modificare in silenzio un oggetto creato da altri: va nel recap con
-  prima/dopo, anche se reversibile.
+- Non modificare un oggetto creato da altri senza un sì esplicito del PM
+  per quella modifica, anche se reversibile — mai in background.
 - Non toccare, spostare o riordinare su una dashboard i grafici e i testi
   che non sono in `managed_charts`: sono di chi li ha messi.
 - Non creare un doppione di un funnel/report che esiste già e copre il
-  flusso: riusalo (e allinealo, se serve, in modo reversibile).
+  flusso: riusalo (se va allineato ed è di altri, su conferma).
 - Non scrivere righe grezze o dati per utente in `idea.yaml`: solo
   aggregati (il repo è tracciato da git).
 - Non collegare tu una KPI a un path (`data_source.path_ref`) né cambiare

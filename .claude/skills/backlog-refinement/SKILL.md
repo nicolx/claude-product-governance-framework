@@ -166,7 +166,8 @@ piano passa **sempre** da `product/approvals/pending/`
          applicano senza conferma (playbook, "Path da monitorare"): al
          checkpoint il PM può toglierne uno ("togli il path {id} da {ID}"
          → `status: removed` + `removed_reason` chiesto a lui) e **deve
-         confermare una per una le modifiche irreversibili** proposte
+         confermare una per una le modifiche a oggetti creati da altri e
+         quelle irreversibili** proposte
          (cosa cambia, cosa si perde, chi ne è toccato) — quelle non
          confermate non si eseguono al punto f.
       9. **Viste in scadenza** — dalle viste dichiarate in
@@ -257,9 +258,10 @@ piano passa **sempre** da `product/approvals/pending/`
       *prima* di scrivere `idea.yaml`/`product-lines.yaml`, perché id e
       stato precedente finiscono in `analytics_ref`/`analytics_changes`/
       `analytics_dashboard.changes`; la dashboard si riallinea **dopo**
-      i path di quella linea, sui path finali: le **reversibili**
-      direttamente, le **irreversibili** solo quelle che il PM ha
-      confermato una per una al checkpoint del blocco 8 (le altre restano
+      i path di quella linea, sui path finali: le **reversibili** su
+      oggetti creati dal framework direttamente; quelle su **oggetti
+      creati da altri** e le **irreversibili** solo se il PM le ha
+      confermate una per una al checkpoint del blocco 8 (le altre restano
       proposte nel recap); quelle fallite restano nel recap. Poi:
       `bash .claude/hooks/governance-sync.sh push "backlog-refinement: sweep di apertura <settimana>" product/`.
       Un commit per l'intera sweep, non uno per watch né uno per
