@@ -54,6 +54,25 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-residuo-di-delivery · Quanto manca a finire un'iniziativa ha un campo suo
+
+- **Impatto**: nessuna
+- **Cosa cambia**: il blocco `delivery` (e `platform`) di un'idea ha due
+  campi nuovi, `remaining_effort_weeks` e `remaining_at`: quante
+  settimane-calendario mancano a finire, secondo il team, e da quando.
+  `iteration-planning` li scrive quando il team dà un residuo (prima
+  finiva nelle note), senza toccare la stima totale. Lo slot plan dello
+  snapshot fa finire un'iniziativa in sviluppo da lì, quindi le watch di
+  scadenze e mandate vedono subito se il residuo mette a rischio una
+  data.
+- **Cosa fare nell'istanza**: niente: i campi nascono vuoti al prossimo
+  residuo dichiarato. Facoltativo: se nelle `notes` di qualche idea c'è
+  una riga "residuo stimato al …" (scritta da `iteration-planning` prima
+  di questa voce), riportarla nei campi nuovi in conversazione.
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-12-09-provenienza-nelle-skill · Le skill non sovrascrivono più ciò che il PM o il team hanno deciso
 
 - **Impatto**: nessuna

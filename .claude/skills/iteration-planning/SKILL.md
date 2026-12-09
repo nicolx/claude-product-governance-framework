@@ -90,11 +90,14 @@ in aggiunta, i passi specifici sotto.
    propone, chi decide, chi scrive", "La provenienza dei campi: ciò che
    ha detto una persona vince"). Se dalla discussione emerge un numero
    per un'iniziativa già partita, **chiarisci se è il residuo o il
-   totale**: `delivery` registra la stima **totale**, e lo schema non ha
-   un campo per il residuo — un residuo non la sostituisce, va in `notes`
-   dell'idea con la data ("residuo stimato al {data}: …") e tra le
-   `decisions` di `decisions.yaml`. Aggiorna `estimated_at` solo quando
-   la stima totale cambia. Se l'istanza ha squad e `delivery.squad` è vuoto,
+   totale**. Un totale aggiorna `estimated_effort_weeks`/
+   `effort_by_competency` (e `estimated_at`). Un **residuo** non li
+   sostituisce: va in `delivery.remaining_effort_weeks` (settimane-
+   calendario che restano per finire) con `remaining_at` = oggi, e lo
+   slot plan farà finire lo slot da lì (playbook, "Capacità del team e
+   slot della roadmap"). Mai ricavare il residuo per differenza dalla
+   stima totale: si scrive solo se il team lo dice. Per `platform`, gli
+   stessi campi nel blocco `platform`. Se l'istanza ha squad e `delivery.squad` è vuoto,
    chiedi quale squad la prende (proponi quella che possiede gli `apps/`
    toccati).
    **Verifica di fattibilità**, per ogni stima: il carico settimanale

@@ -2475,6 +2475,14 @@ Il team tech stima ogni iniziativa con due numeri distinti:
 - **`estimated_effort_weeks`** — in quanto tempo-calendario, una volta
   partita: la durata dello slot.
 
+A lavoro iniziato, il team può dire **quanto manca**:
+`remaining_effort_weeks`, in settimane-calendario dalla data
+`remaining_at`. È un terzo numero, non una correzione del secondo: la
+stima totale resta com'era (a consegna avvenuta dice quanto si era
+sbagliato), il residuo sposta la fine dello slot. Si raccoglie in
+Iteration Planning, solo se il team lo dichiara come residuo — mai
+calcolato per differenza.
+
 Il **carico settimanale** su una competenza è
 `effort_by_competency[c] / estimated_effort_weeks`. Se supera l'offerta
 **totale** di quella competenza, l'iniziativa non può stare in quella
@@ -2532,7 +2540,11 @@ settimane (`slot_plan`), con un algoritmo semplice e verificabile a mano:
       ricalcola). L'inizio è la settimana reale di `entered_development`
       rilevata da `delivery-watch`, se c'è; altrimenti quello dello
       snapshot precedente; senza nessuno dei due, il primo Piano di
-      Iterazione in cui la voce compare in `in_development`;
+      Iterazione in cui la voce compare in `in_development`. La fine è
+      inizio + `estimated_effort_weeks`, salvo che il team abbia dato un
+      residuo più recente della stima: allora è la settimana di
+      `remaining_at` + `remaining_effort_weeks`, con lo stesso carico
+      settimanale per competenza;
    2. `urgent_priority` del piano, poi mandate e idee con `deadline` non
       ancora in lavorazione, ordinate per ultimo inizio utile (`due_date`
       − durata);

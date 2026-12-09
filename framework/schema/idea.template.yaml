@@ -522,6 +522,8 @@ platform:
   estimated_effort_weeks: null    # durata stimata in settimane-calendario — usata per la capacità protetta e lo slot, non per un RICE
   effort_by_competency: {}        # persona-settimane per competenza del catalogo di team.yaml — es. { devops: 2, backend: 1 }
   squad: null                     # id di team.yaml squads[] se l'istanza ha squad; null = pool dell'intero team
+  remaining_effort_weeks: null    # solo a lavoro iniziato: settimane-calendario che restano per finire, stimate dal team (stesso significato del blocco delivery)
+  remaining_at: null              # data ISO in cui il team ha dato il residuo
 
 # --- Per classification: idea / strategic_exception / mandate — stima di
 # delivery per la capacità e gli slot della roadmap (capacity_check del
@@ -546,13 +548,25 @@ platform:
 # in iterazione) e diventa "committed" in Iteration Planning, con la
 # valutazione 80/20 in mano. Resta null finché nessuno l'ha data: le viste
 # la mostrano come "non dimensionata", non la presumono. Scrittura diretta
-# come un fatto di pianificazione, non passa da product/approvals/pending/. ---
+# come un fatto di pianificazione, non passa da product/approvals/pending/.
+#
+# A lavoro iniziato il team può dire quanto manca: remaining_effort_weeks
+# (settimane-calendario da remaining_at alla fine) è quel residuo. NON
+# sostituisce estimated_effort_weeks, che resta la stima totale data
+# all'inizio (serve a confrontare, a consegna avvenuta, quanto è durata
+# davvero): lo slot plan, per un'iniziativa in sviluppo con un residuo,
+# fa finire lo slot a remaining_at + remaining_effort_weeks. Si scrive
+# solo con un numero dichiarato dal team come residuo (iteration-planning,
+# su conferma del PM), mai ricavato da estimated_effort_weeks meno le
+# settimane passate. ---
 delivery:
   estimated_effort_weeks: null    # durata in settimane-calendario stimata dal team tech — solo capacità/slot, non RICE
   effort_by_competency: {}        # persona-settimane per competenza del catalogo di team.yaml — es. { backend: 3, frontend: 2, qa: 1 }
   squad: null                     # id di team.yaml squads[] se l'istanza ha squad; null = pool dell'intero team
   estimate_basis: null            # rough (prd-draft, dal referente tecnico) | committed (Iteration Planning) | null
   estimated_at: null              # data ISO dell'ultima stima
+  remaining_effort_weeks: null    # solo a lavoro iniziato: settimane-calendario che restano per finire, dichiarate dal team — non sostituisce estimated_effort_weeks
+  remaining_at: null              # data ISO in cui il team ha dato il residuo
 
 # --- Puntatore denormalizzato al Piano di Iterazione corrente ---
 #

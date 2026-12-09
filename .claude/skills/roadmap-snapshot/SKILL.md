@@ -103,7 +103,11 @@ creato/aggiornato.
      le iniziative dimensionate in ordine di priorità — in sviluppo
      (tengono lo slot dello snapshot precedente, salvo nuova stima; il
      loro inizio è la settimana reale di `entered_development` in
-     `product/reference/delivery-watch.yaml`, se c'è),
+     `product/reference/delivery-watch.yaml`, se c'è; la fine è inizio +
+     `estimated_effort_weeks`, o — se `remaining_effort_weeks` c'è ed è
+     più recente della stima (`remaining_at` ≥ `estimated_at`) — la
+     settimana di `remaining_at` + `remaining_effort_weeks`, con lo stesso
+     carico settimanale per competenza),
      `urgent_priority` + mandate/deadline da chiudere entro la scadenza,
      platform, analisi del piano per RICE, resto del backlog con stima
      per RICE. Ogni iniziativa prende il primo inizio in cui il suo
