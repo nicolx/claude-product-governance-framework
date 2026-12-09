@@ -49,8 +49,11 @@ tabella** con una riga per voce e queste colonne:
 - **Proposto** — per `rice_diff`: i quattro parametri e lo score del
   `payload` nella stessa forma compatta (`R4 I6 C8 E2 → 96`), col delta
   dello score vs. quello corrente (es. `480 (+120)`); marcato come
-  proposto, mai mescolato nelle colonne correnti. Per gli altri tipi:
-  "—".
+  proposto, mai mescolato nelle colonne correnti. Per gli altri tipi,
+  quando la proposta cambia dei campi (es. `mandate_update`,
+  `mandate_reclassification`): il valore **corrente accanto al
+  proposto** per ogni campo toccato (es. `due_date 2026-06-30 →
+  2026-09-30`); "—" solo se non c'è un campo da confrontare.
 - **Scadenza** — se l'idea ha `deadline.due_date` (o, per un `mandate`,
   `mandate.due_date`), mostrala con il suo `escalation_status`
   (`due_soon`/`at_risk`/`overdue` in evidenza). "—" se non c'è.
@@ -85,6 +88,9 @@ competenza, e per ogni competenza `over` la decisione di sforamento
 registrata (motivazione, chi). Una competenza `over` **senza**
 `over_capacity_decision` va segnalata in evidenza: è uno sforamento non
 deciso, da chiarire prima di approvare.
+Per un `roadmap_snapshot` con `based_on_pending_plan: true`, segnala in
+evidenza che poggia sul piano della settimana precedente e che il piano
+di questa settimana è ancora in coda (`pending_plan_ref`).
 
 ## Approvazione
 
@@ -98,11 +104,50 @@ Quando l'utente approva una voce specifica (per nome file o descrizione):
    prima di applicare qualunque cosa.
 
 1. Rileggi il file per intero, non fidarti del riepilogo precedente.
+
+   **Controlla la base.** Una proposta è stata calcolata su un
+   `target_file` che nel frattempo può essere cambiato. Ricava il commit
+   che l'ha messa in coda:
+   `git log --diff-filter=A --format=%H -1 -- product/approvals/pending/<file>`
+   (se la proposta non è ancora committata, la base è `HEAD` e il
+   controllo non trova differenze). Poi confronta il target da quel
+   commit a oggi: `git diff <commit> -- <target_file>`. Vale anche per le
+   proposte già in coda: non serve nessun campo nuovo nella voce.
+   Se il target è cambiato **in una parte che la proposta tocca**:
+   - `rice_diff`: dopo la base è stata appesa un'altra voce a
+     `rice_history`, o è cambiata l'ultima voce;
+   - `mandate_update`: è cambiato uno dei campi del blocco `mandate` che
+     la proposta modifica;
+   - `context_update`: qualunque modifica al `context/*.md` di
+     destinazione;
+   - `iteration_plan`/`roadmap_snapshot`: è cambiato il file della stessa
+     settimana;
+   - altri tipi: giudica sui campi che la proposta tocca;
+
+   **non applicare**. Mostra al PM la differenza — valore alla base,
+   valore attuale, valore proposto — e proponi di **rigenerare la
+   proposta** sulla base aggiornata con la skill che l'ha creata
+   (`rice-update`, `context-watch`/`context-intake`, `backlog-refinement`,
+   `roadmap-snapshot`, …); il PM può anche rifiutarla (sezione Rifiuto).
+   Applicarla lo stesso richiede un **sì esplicito che nomina la
+   divergenza**, e la divergenza va scritta in `notes` della voce: una
+   proposta calcolata prima non sovrascrive in silenzio ciò che una
+   persona ha deciso dopo (playbook, "Chi propone, chi decide, chi
+   scrive"). Modifiche al target in parti che la proposta non tocca (es.
+   `jira.status` su `idea.yaml`) non bloccano: una riga nel riepilogo.
+
 2. Applica `payload` a `target_file` secondo il `type`:
    - `rice_diff`: appendi la voce a `rice_history` nell'idea (mai
      sovrascrivere voci precedenti).
    - `roadmap_snapshot`: crea/sovrascrivi
      `product/roadmap/snapshots/{settimana}.yaml` col contenuto proposto.
+     Se il payload ha `based_on_pending_plan: true` e il piano di
+     `pending_plan_ref` è **ancora in `pending/`**, prima di applicare
+     avvisa il PM: lo snapshot poggia sul piano della settimana
+     precedente. Suggerisci di approvare prima il piano e poi rigenerare
+     lo snapshot (`roadmap-snapshot`); se il PM conferma lo stesso,
+     applica. Se nel frattempo il piano è stato approvato, lo snapshot è
+     comunque stantio: stesso suggerimento.
    - `iteration_plan`: scrivi il `payload` in
      `product/roadmap/iterations/{settimana}.yaml` (`target_file` — crea
      la cartella `product/roadmap/iterations/` se non esiste). La serie è
@@ -120,7 +165,13 @@ Quando l'utente approva una voce specifica (per nome file o descrizione):
        `iteration.current`/`iteration.bucket` sul suo `idea.yaml`.
      È denormalizzazione di una decisione approvata (scrittura diretta,
      stesso principio di `jira.status`) — la fonte di verità resta il file
-     di iterazione. Il file di iterazione e **tutti** i puntatori
+     di iterazione.
+     **Piani fuori ordine:** se in `product/roadmap/iterations/` esiste
+     già un piano **approvato** di una settimana **successiva** a quella
+     di questo piano, scrivi solo il file della propria settimana e
+     **non** toccare i puntatori `iteration.*` sulle idee: sono del piano
+     più recente. Dillo al PM in una riga.
+     Il file di iterazione e **tutti** i puntatori
      `iteration.*` toccati viaggiano nello stesso commit atomico (passo 5,
      come `rice_diff` con la voce in `decided/` + `target_file`).
    - `outbound_comm`: non hai qui il compito di inviare fisicamente la
@@ -172,7 +223,10 @@ Quando l'utente approva una voce specifica (per nome file o descrizione):
 3. Imposta `decision: approved`, `decided_by` (chiedi conferma di chi sta
    approvando se non ovvio dal contesto), `decided_at`.
 4. Sposta il file da `product/approvals/pending/` a
-   `product/approvals/decided/`.
+   `product/approvals/decided/`. Se in `decided/` esiste già un file con
+   lo stesso nome, aggiungi un suffisso `-2`, `-3`… prima
+   dell'estensione (es. `2026-W02-roadmap-snapshot-2.yaml`): una voce in
+   `decided/` **non si sovrascrive mai**, è l'audit di una decisione.
 5. **Sincronizza il repo in un unico commit atomico** — la voce spostata
    in `decided/` e il `target_file` aggiornato devono viaggiare insieme:
    `bash .claude/hooks/governance-sync.sh push "pending-approval: approvata <nome-voce>" product/`
@@ -218,7 +272,9 @@ Quando l'utente approva una voce specifica (per nome file o descrizione):
    (o registra se già fornita) una `notes` col motivo — serve per
    l'audit trail, non lasciarla vuota.
 2. Sposta comunque il file in `product/approvals/decided/` — un rifiuto è
-   una decisione tracciata, non va cancellato.
+   una decisione tracciata, non va cancellato. Stessa regola dei nomi
+   dell'approvazione (passo 4): se il nome esiste già, suffisso `-2`,
+   `-3`…; il motivo di un rifiuto precedente non si sovrascrive mai.
 3. **Non applicare nulla a `target_file`.** Per un `context_update`
    rifiutato: in `context/.sources-seen.yaml`, sulla voce del documento,
    azzera `pending_ref` e scrivi `rejected_revision` = la revisione

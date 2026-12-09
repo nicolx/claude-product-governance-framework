@@ -11,6 +11,11 @@
 #                 poi SPOSTA questo file in product/approvals/decided/
 #   - rifiuta  -> nessuna scrittura su target_file, il file si sposta
 #                 comunque in decided/ con decision: rejected (per audit)
+# Un file in decided/ non si sovrascrive mai: se il nome esiste già,
+# pending-approval aggiunge un suffisso -2, -3… prima dell'estensione.
+# Prima di applicare, pending-approval confronta target_file dal commit
+# che ha messo in coda la proposta a oggi: se è cambiato nella parte che
+# la proposta tocca, non applica e propone di rigenerarla.
 
 id: "2026-01-08-slug-descrittivo"
 type: rice_diff                     # rice_diff | roadmap_snapshot | iteration_plan | outbound_comm | strategic_exception_flag | mandate_update | mandate_reclassification | context_update

@@ -41,6 +41,15 @@ ceremony_refs:                      # cerimonie che hanno contribuito a questo s
 # rollup strategico per MBR/MTR, il piano è il "cosa fa il team adesso".
 iteration_plan_ref: "roadmap/iterations/2026-W02.yaml"
 
+# Lo snapshot poggia solo su un piano APPROVATO (playbook, "Chi propone,
+# chi decide, chi scrive": una proposta in coda non è un dato). Se il
+# piano della settimana è ancora in pending/, iteration_plan_ref punta
+# all'ultimo piano approvato (settimana precedente), based_on_pending_plan
+# è true e pending_plan_ref indica la proposta in coda: lo snapshot va
+# rigenerato dopo l'approvazione del piano.
+based_on_pending_plan: false
+pending_plan_ref: null              # es. "approvals/pending/2026-W02-iteration-plan.yaml" — solo con based_on_pending_plan: true
+
 # iteration_goal e initiatives[] sono DERIVATI/OPZIONALI: la fonte è il
 # Piano di Iterazione referenziato sopra. iteration_goal si copia da lì.
 # initiatives[] serve solo quando un MBR/MTR chiede un elenco piatto delle

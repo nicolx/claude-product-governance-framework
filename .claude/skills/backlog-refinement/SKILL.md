@@ -465,7 +465,11 @@ piano passa **sempre** da `product/approvals/pending/`
       completo, `target_file` =
       `product/roadmap/iterations/{settimana}.yaml`). **Non applicare** —
       resta pending, si approva separatamente (skill `pending-approval`,
-      come `roadmap_snapshot`).
+      come `roadmap_snapshot`). Se in `product/approvals/decided/` c'è un
+      `{settimana}-iteration-plan*.yaml` con `decision: rejected`, prima
+      di riproporre mostra al PM il motivo (`notes`) e cosa cambia rispetto
+      al piano rifiutato; se nella parte contestata non cambia nulla,
+      chiedi se riproporlo comunque.
    8. Sincronizza `pending/`:
       `bash .claude/hooks/governance-sync.sh push "backlog-refinement: proposta Piano di Iterazione <settimana>" product/approvals/pending/`.
    9. **Scrivi le domande confermate al punto 4b** nei registri

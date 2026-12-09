@@ -335,7 +335,23 @@ Regole:
 - **Una proposta in coda non è un dato.** Finché resta in `pending/`,
   nessuna vista, nessun report e nessun calcolo (slot plan, capacity
   check) la tratta come decisa (vedi "Ogni elenco prodotto dal sistema è
-  indirizzabile", *Solo valori approvati*).
+  indirizzabile", *Solo valori approvati*). Uno snapshot costruito
+  mentre il Piano di Iterazione della settimana è ancora in coda si
+  appoggia all'ultimo piano approvato e lo dichiara.
+- **Una proposta si applica sulla base su cui è nata.** Tra il momento
+  in cui una proposta entra in coda e quello in cui il PM la approva, il
+  file di destinazione può essere cambiato: un'altra proposta approvata
+  prima, un aggiornamento del contesto, una modifica in conversazione.
+  `pending-approval` lo verifica con git (il commit che ha messo la
+  proposta in coda è la sua base) e, se il cambiamento tocca ciò che la
+  proposta modifica, non la applica: mostra base, valore attuale e
+  valore proposto, e la proposta si rigenera. Altrimenti una decisione
+  vecchia annullerebbe in silenzio una più recente.
+- **Il registro delle decisioni non si sovrascrive.** Una voce in
+  `decided/`, compreso il motivo di un rifiuto, resta com'è; una
+  proposta rigenerata con lo stesso nome prende un suffisso. Chi
+  ripropone una decisione già rifiutata mostra prima il motivo del
+  rifiuto.
 
 ### La provenienza dei campi: ciò che ha detto una persona vince
 

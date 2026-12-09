@@ -54,6 +54,29 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-approvazioni-sulla-base · Una proposta vecchia non scavalca più una decisione presa dopo
+
+- **Impatto**: nessuna
+- **Cosa cambia**: prima di applicare una proposta, `pending-approval`
+  controlla con git se il file di destinazione è cambiato da quando la
+  proposta è entrata in coda (es. un'altra revisione RICE approvata nel
+  frattempo). Se il cambiamento tocca ciò che la proposta modifica, non
+  la applica: mostra base, valore attuale e valore proposto e propone di
+  rigenerarla. Vale anche per le proposte già in coda. Inoltre: una voce
+  in `decided/` non si sovrascrive più (un nome ripetuto prende un
+  suffisso, così il motivo di un rifiuto resta); approvare il piano di
+  una settimana precedente dopo uno più recente non riporta indietro i
+  puntatori `iteration.*`; `roadmap-snapshot` e `backlog-refinement`
+  mostrano il motivo di un rifiuto della stessa settimana prima di
+  riproporre; uno snapshot non calcola più lo slot plan su un Piano di
+  Iterazione ancora in coda: si appoggia all'ultimo piano approvato e lo
+  dichiara (`based_on_pending_plan`, `pending_plan_ref`, campi nuovi
+  dello snapshot scritti dalla skill).
+- **Cosa fare nell'istanza**: niente.
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-12-09-analytics-oggetti-altrui-su-conferma · path-watch non modifica più gli oggetti di altri nello strumento di analytics senza chiedere
 
 - **Impatto**: nessuna

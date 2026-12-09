@@ -51,13 +51,19 @@ creato/aggiornato.
      se lo stato non è stato aggiornato di recente, suggerisci di
      lanciare un pull prima di generare lo snapshot, per non proporre
      dati stantii).
-   - **Il Piano di Iterazione della settimana**
-     (`product/roadmap/iterations/{settimana}.yaml` approvato, o la
-     proposta `type: iteration_plan` ancora in `pending/` se non ancora
-     approvata) — è la fonte di `iteration_goal` e, quando serve, della
-     lista `initiatives`. Se manca del tutto, `iteration_plan_ref` resta
-     `null` e lo si segnala: il Backlog Refinement non ha prodotto il
-     piano.
+   - **Il Piano di Iterazione della settimana**, solo **approvato**
+     (`product/roadmap/iterations/{settimana}.yaml`) — è la fonte di
+     `iteration_goal`, dello `slot_plan` e, quando serve, della lista
+     `initiatives`. **Una proposta in coda non è un dato** (playbook, "Chi
+     propone, chi decide, chi scrive"): se per la settimana c'è solo la
+     proposta `type: iteration_plan` in `pending/`, lo snapshot si
+     costruisce sull'**ultimo piano approvato** (settimana precedente),
+     con `based_on_pending_plan: true` e `pending_plan_ref` = il path
+     della proposta. Segnalalo **in evidenza** nel riepilogo e nella
+     proposta, con la raccomandazione: approvare prima il piano, poi
+     rigenerare lo snapshot. Se non c'è nessun piano, né approvato né in
+     coda, `iteration_plan_ref` resta `null` e lo si segnala: il Backlog
+     Refinement non ha prodotto il piano.
    - `product/reference/team.yaml` — l'offerta di
      capacità per competenza su cui si calcolano `capacity_allocation` e
      `slot_plan` — e lo `slot_plan` dello snapshot precedente, da cui le
@@ -155,7 +161,15 @@ creato/aggiornato.
      sia davvero perché non c'è nulla da segnalare, non perché la relativa
      skill non è mai stata richiamata in questo ciclo.
 
-4. Crea la proposta in
+4. **Controlla i rifiuti della stessa settimana.** Prima di creare la
+   proposta, leggi in `product/approvals/decided/` le voci
+   `{YYYY-Www}-roadmap-snapshot*.yaml` con `decision: rejected`. Se ce ne
+   sono, mostra al PM il motivo (`notes`) e cosa cambia la nuova proposta
+   rispetto a quella rifiutata. Se nella parte contestata **non cambia
+   nulla**, dillo e chiedi se riproporla comunque: una proposta rifiutata
+   non si ripresenta in silenzio.
+
+   Poi crea la proposta in
    `product/approvals/pending/{YYYY-Www}-roadmap-snapshot.yaml`
    (`framework/schema/approval.template.yaml`, `type: roadmap_snapshot`,
    `payload` = contenuto completo dello snapshot, `target_file` =
