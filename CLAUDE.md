@@ -147,6 +147,13 @@ vale sia per motivi di qualità (falsi positivi/negativi nell'inferenza)
 sia organizzativi (difendibilità delle decisioni in caso di revisione con
 gli stakeholder) — vedi brief e playbook per il razionale completo.
 
+Corollario: la **provenienza dei campi**. Un valore dichiarato o
+confermato da una persona non lo sovrascrive mai un'automazione: può
+riempire un campo vuoto, aggiornare un campo calcolato/osservato di cui
+è proprietaria, o segnalare una divergenza (in `pending/` se il campo
+è una decisione). Nel dubbio lascia il campo vuoto e chiede — vedi
+playbook, "Chi propone, chi decide, chi scrive".
+
 Corollario: una voce già in `decided/` con `decision: approved` è una
 decisione umana definitiva. `rollback-ceremony`, quando annulla un run di
 cerimonia, la **esclude** sempre — annullare una decisione approvata è

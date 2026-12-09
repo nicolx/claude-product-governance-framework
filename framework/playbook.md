@@ -289,6 +289,109 @@ Regole:
   `show_scores` in `roadmap-now-next-later`): identificatore e summary ci
   sono sempre, il dettaglio RICE è una scelta del modello.
 
+## Chi propone, chi decide, chi scrive
+
+Il framework lascia al PM molta libertà su *come* lavora: le cerimonie si
+adattano, i checkpoint si saltano, i giudizi si danno in conversazione.
+Due regole invece non si piegano, perché proteggono la difendibilità
+delle decisioni davanti agli stakeholder: **il passaggio da `pending/`**
+per le decisioni, e **la provenienza dei campi** per tutto il resto.
+Valgono per ogni skill, anche per una nuova che non le richiama
+esplicitamente.
+
+### Il passaggio da `pending/`: l'automazione propone, un umano approva
+
+Ogni scrittura del framework sui dati di un'istanza ricade in uno di tre
+regimi. Il regime dipende da **cosa** si scrive, non da quale skill lo
+scrive:
+
+| Regime | Cosa | Come si scrive |
+|---|---|---|
+| **Decisione** | Diff di RICE, snapshot di roadmap, Piano di Iterazione e sue revisioni, Strategic Exception rilevata in Backlog Refinement, modifica a un mandate dopo la creazione, riclassificazione a `mandate`, cambiamento materiale del contesto rilevato da `context-watch`, comunicazione in uscita | Solo via `product/approvals/pending/`: la skill scrive la proposta con il diff, il PM approva con `pending-approval`, e **solo allora** il file di destinazione cambia |
+| **Giudizio** | Classificazione di un'idea, scarto (`declined`/`aborted`), esclusione di un punto chiave, conferma di un backfill, legame KPI → path | Conferma **in conversazione**, mai presunta dalla skill e mai rimandata in coda. Se c'è una cerimonia, l'esito si registra nel suo `decisions.yaml` |
+| **Fatto** | Stato del ticket, `flagged_since`, `escalation_status`, stime del team, path monitorati, coda di delivery, bozze di risposta | Scrittura diretta, con un recap al PM quando la scrittura è automatica |
+
+Le esenzioni elencate nel `CLAUDE.md` (filing di un bug confermato,
+`delivery-watch`, `demo-capture`, avviso di conclusione…) non sono
+eccezioni alla regola: sono casi in cui l'oggetto scritto è un fatto o
+una bozza che il PM manda a mano, non una decisione.
+
+Regole:
+
+- **In dubbio, è una decisione.** Se una scrittura potrebbe cambiare
+  l'ordine del backlog, ciò che il team fa questa settimana, o ciò che
+  uno stakeholder legge, va in `pending/`. Una proposta di troppo costa
+  un'approvazione; una decisione scritta di nascosto costa la fiducia
+  nel sistema.
+- **Mai approvare per conto del PM.** Nessuna skill sposta una voce in
+  `decided/` senza un "sì" esplicito del PM su quella voce, nemmeno
+  quando la proposta l'ha scritta lei e sembra ovvia. Un'approvazione in
+  blocco ("approva tutto") vale solo per le voci mostrate in quel
+  momento.
+- **Una decisione approvata è definitiva.** Una voce in `decided/` con
+  `decision: approved` non si annulla come effetto collaterale (es.
+  `rollback-ceremony` la esclude sempre). Per cambiarla serve una
+  **nuova proposta**, che passa a sua volta da `pending/`.
+- **Una proposta in coda non è un dato.** Finché resta in `pending/`,
+  nessuna vista, nessun report e nessun calcolo (slot plan, capacity
+  check) la tratta come decisa (vedi "Ogni elenco prodotto dal sistema è
+  indirizzabile", *Solo valori approvati*).
+
+### La provenienza dei campi: ciò che ha detto una persona vince
+
+Molti campi hanno più di uno scrittore: il PM in conversazione, una
+watch, un tracker esterno, una stima del team. La regola:
+
+**un valore dichiarato o confermato da una persona non lo sovrascrive
+mai un'automazione.** Un'automazione può:
+
+1. **riempire un campo vuoto**, se il dato che ha è affidabile;
+2. **aggiornare un campo calcolato o osservato di cui è proprietaria**
+   (`escalation_status`, `jira.status`, `flagged_since`…): lì la fonte è
+   il calcolo o il sistema esterno, non una persona;
+3. **segnalare una divergenza** tra ciò che osserva e ciò che una persona
+   ha dichiarato, e lasciare al PM la scelta. La segnalazione va nel
+   recap o al checkpoint della cerimonia. Se il campo appartiene al
+   regime *Decisione*, la segnalazione diventa una proposta in
+   `pending/`.
+
+Non può: sostituire in silenzio un valore umano con uno "più aggiornato",
+né riproporre ciò che il PM ha esplicitamente tolto.
+
+Come si distingue un valore umano da uno automatico, senza un marcatore
+su ogni campo:
+
+- **dal proprietario del campo**: la tabella dei confini di proprietà
+  nel `CLAUDE.md` dice chi scrive cosa. Un campo che solo una watch
+  scrive è automatico per definizione;
+- **dalle marcature che il framework già usa** per i valori non ancora
+  confermati: `backfill_review_needed: true`, `estimate_basis: rough` vs
+  `committed`, il `tech_reference` proposto come ipotesi all'intake, i
+  path in `status: planned`. Quando il PM conferma, la marcatura cade e
+  il valore diventa suo;
+- **dalla nota che lo accompagna**: `deadline.note`, `decline_reason`,
+  `removed_reason`, `mandate.rationale` registrano chi ha deciso e
+  perché.
+
+Esempi della regola già applicata nelle skill:
+
+- una stima `rough` di `prd-draft` non scrive mai sopra una `committed`
+  dell'Iteration Planning;
+- `mandate-watch` calcola `analysis_start_by` ma non tocca il lead time
+  dichiarato: per riallinearlo serve una proposta `mandate_update`;
+- un path che il PM ha tolto (`status: removed`) `path-watch` non lo
+  ripropone più;
+- la scadenza abbozzata dalla `duedate` di una card Jira in un backfill
+  resta un'ipotesi finché il PM non la tiene, la corregge o la toglie al
+  triage. Se il PM ha già dichiarato una `deadline` e la card ne porta
+  un'altra, si segnala la divergenza: non si sovrascrive.
+
+**Nel dubbio, non riempire.** Un'automazione che non è sicura di un
+valore (match per somiglianza, dato ambiguo, più candidati) lascia il
+campo vuoto e lo chiede, o lo registra come candidato (es.
+`backfill_candidates`, `backfill_held`). Un campo vuoto si nota e si
+riempie; un campo riempito male sembra giusto e nessuno lo ricontrolla.
+
 ## Contesto aziendale (`context/`)
 
 Il paragrafo precedente dice che "ogni membro dell'organizzazione di

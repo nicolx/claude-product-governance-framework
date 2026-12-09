@@ -54,6 +54,24 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-provenienza-e-pending · Le regole su chi decide e chi scrive diventano esplicite nel playbook
+
+- **Impatto**: nessuna
+- **Cosa cambia**: il playbook ha una sezione nuova, "Chi propone, chi
+  decide, chi scrive". Raccoglie la regola del passaggio da `pending/` in
+  tre regimi: *decisione* (passa da `pending/`), *giudizio* (conferma in
+  conversazione), *fatto* (scrittura diretta). Aggiunge un principio
+  generale sulla provenienza dei campi: un valore dichiarato o
+  confermato da una persona non lo sovrascrive mai un'automazione, che
+  può solo riempire campi vuoti, aggiornare i campi che possiede o
+  segnalare una divergenza; nel dubbio lascia il campo vuoto e chiede.
+  Le skill lo facevano già caso per caso, ora vale anche per quelle
+  nuove.
+- **Cosa fare nell'istanza**: niente.
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-10-19-atomicita-implementativa · L'How si scrive a incrementi atomici, mai come un ribaltone
 
 - **Impatto**: nessuna
