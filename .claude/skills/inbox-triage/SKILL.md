@@ -164,6 +164,21 @@ soli non coprono. In sintesi:
    un'unità o è dichiarato non pertinente con un motivo. Un esempio con
    numeri si conserva come `illustrative` (narrativa), non si scarta.
 
+   **Se la destinazione ha già un registro** (aggiornamento di un'idea o
+   di un PRD esistente, passo 5), **non rigenerarlo**: aggiungi solo i
+   punti nuovi, con id che continuano la numerazione (dopo l'ultimo
+   `KP-NN`) e `source_locator` che nomina il nuovo file in `source/`
+   (es. `"source/mail-2026-02-03.md — §2"`). I punti già presenti **non si
+   toccano**: né `status`, né `exclusion_reason`, né `covered_by` — sono
+   lavoro e giudizi già fatti. Un punto nuovo che coincide con uno
+   `excluded` dal PM **non si riapre**: segnalalo al PM citando
+   l'`exclusion_reason` e decide lui (playbook, "La provenienza dei campi:
+   ciò che ha detto una persona vince"). Per un PRD il registro è quello
+   dell'idea del suo `idea_id` (`product/ideas/{slug}/source/key-points.yaml`),
+   e il `source_locator` porta il percorso completo del file
+   (`product/prds/{slug}/source/…`). Se la destinazione non ha ancora un
+   registro, lo crei come per una nuova unità.
+
 4. **Per ciascuna unità, prima di classificarla come "nuova idea", cerca
    se esiste già qualcosa di collegato**: leggi titoli/contesto di
    `product/ideas/*/idea.yaml` e frontmatter di `product/prds/*/prd.md`
@@ -231,7 +246,10 @@ soli non coprono. In sintesi:
      da solo: segnala all'utente cosa è arrivato e perché potrebbe
      essere rilevante (es. "questo materiale sembra invalidare la stima
      di Reach fatta il 12/01 — vuoi che lanci rice-update?"). Applica lo
-     stesso principio del RICE: proponi, non decidere. **Eccezione**: se
+     stesso principio del RICE: proponi, non decidere. Se il materiale è
+     ricco, i suoi punti si **aggiungono** al `source/key-points.yaml`
+     esistente, senza rigenerarlo (passo 3, "Se la destinazione ha già un
+     registro"). **Eccezione**: se
      il materiale rivela una scadenza esterna prima non nota per
      un'idea `classification: idea`/`strategic_exception`, chiedi conferma
      al PM e compila il blocco `deadline` (`due_date`/`note`) — è cattura
@@ -260,7 +278,10 @@ soli non coprono. In sintesi:
      collida con quelli già presenti). **Non riscrivere il PRD da solo**
      — l'authoring del PRD resta un atto deliberato (skill `prd-draft`).
      Segnala che è arrivato nuovo materiale rilevante e in cosa potrebbe
-     impattare (Why/What/Metriche/Rischi). **Bozza di risposta al
+     impattare (Why/What/Metriche/Rischi). Se il materiale è ricco, i suoi
+     punti si **aggiungono** al registro dell'idea del PRD, senza
+     rigenerarlo (passo 3, "Se la destinazione ha già un registro").
+     **Bozza di risposta al
      mittente**: come per l'aggiornamento di un'idea, una voce di
      `followup_replies` sull'idea indicata dall'`idea_id` del PRD, con
      `about: prd:<slug>` — "confluirà nella prossima revisione del PRD",

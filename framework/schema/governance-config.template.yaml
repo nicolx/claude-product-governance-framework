@@ -12,6 +12,12 @@ pm_roster: []                     # [NOME] dei PM che operano su questa istanza
 
 framework:
   upstream_ref: ""                # ultimo commit di upstream/main integrato: scritto all'init (o HEAD), riscritto da sync-framework-updates dopo ogni merge
+  # declined_updates: []          # voci di framework/CHANGELOG.md che il PM ha detto di NON volere (un "no", non un "dopo"):
+  #                               #   sync-framework-updates non le ripropone. Scritto solo da lei, su conferma del PM
+  #                               #   ("riconsidera <id>" toglie la voce). Motivo dato dal PM, mai presunto.
+  # - id: ""                      #   id stabile della voce di changelog
+  #   reason: ""                  #   perché questa istanza non la vuole
+  #   declined_at: ""             #   data ISO
 
 # --- Sincronizzazione dati con origin (vedi playbook) ---
 sync:

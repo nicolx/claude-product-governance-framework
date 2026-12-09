@@ -24,6 +24,17 @@
 # Si possono aggiungere punti nati dall'analisi o da decisioni del PM in
 # conversazione: source_locator e speaker lo dichiarano (P5, arricchimento
 # visibile).
+#
+# Più fonti nello stesso registro. source_ref resta la fonte dell'estrazione
+# originaria. Quando arriva materiale nuovo su un'idea (o sul suo PRD) che ha
+# già un registro, il registro NON si rigenera: si aggiungono solo i punti
+# nuovi, con id che continuano la numerazione e source_locator che nomina il
+# file da cui vengono (es. "source/mail-2026-02-03.md — §2", o il percorso
+# completo "product/prds/{slug}/source/…" per materiale arrivato sul PRD).
+# Un source_locator senza file si riferisce a source_ref. I punti già
+# presenti non cambiano (status, exclusion_reason, covered_by): un punto
+# nuovo che coincide con uno excluded non lo riapre, si segnala al PM con
+# l'exclusion_reason (playbook, "La provenienza dei campi").
 
 source_ref: ""                         # file in source/ da cui sono estratti (es. "source/trascrizione-2026-01-08.vtt")
 extracted_at: ""                       # data ISO
@@ -37,7 +48,8 @@ points:
                                        # decision | constraint | open_question | metric_claim | vision | quote
     text: ""                           # parafrasi fedele, 1-2 righe
     quote: null                        # citazione testuale, se la formulazione conta (tono, metafora, slogan)
-    source_locator: ""                 # timestamp / paragrafo / riga — o "analisi — <fonte>" / "conversazione col PM, <data>"
+    source_locator: ""                 # timestamp / paragrafo / riga — o "analisi — <fonte>" / "conversazione col PM, <data>";
+                                       # per una fonte diversa da source_ref, prefisso col file: "source/<file> — <locator>"
     speaker: ""                        # chi l'ha detto (ruolo se il nome non serve) — o "analisi (prd-draft)"
     info_kind: fact                    # fact | estimate | illustrative | intent | opinion — vedi playbook, tabella "Tipi d'informazione"
     usable_as: [narrative]             # narrative | estimate | requirement | none — dove è lecito usarlo

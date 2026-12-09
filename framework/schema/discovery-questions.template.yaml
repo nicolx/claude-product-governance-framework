@@ -70,7 +70,9 @@ questions:
     propagated_to: []                  # dove è finita la risposta: "key-points#KP-12", "README.md#chi-e-coinvolto",
                                        # "prd-1-….md#scenario", "pending/2026-…-rice-<slug>.yaml", "deadline", "glossary#<termine>",
                                        # "stakeholders#<id> (episodio, su conferma)"
-    drop_reason: null                  # obbligatorio se dropped — dato dal PM (mai presunto)
+    drop_reason: null                  # obbligatorio se dropped — dato dal PM (mai presunto). Una domanda dropped
+                                       # resta nel registro: la sua lacuna (gap/gap_ref) non si ripropone, salvo
+                                       # richiesta del PM o fonte cambiata in modo sostanziale (si chiede, citando il motivo)
 
 meetings:
   - id: "M-01"

@@ -85,6 +85,15 @@ che esiste già. Se è visivo, copialo in `assets/` (passo 6).
 > **propone** le correzioni ai PRD — le applica solo alla conferma del PM.
 > Non tocca PRD `approved`/`superseded` senza richiesta esplicita.
 
+> **File già esistenti** (vale in ogni modalità, non solo in retrofit). Se
+> il brief, un PRD o un `measurement*.yaml` che stai per scrivere (passi
+> 5-7) esiste già, **caricalo e proponi solo le modifiche**, applicate alla
+> conferma del PM: mai una riscrittura da zero sopra il lavoro già fatto
+> (playbook, "Chi propone, chi decide, chi scrive", "La provenienza dei
+> campi: ciò che ha detto una persona vince"). Un PRD `approved`/
+> `superseded` non si tocca senza richiesta esplicita. Un
+> `measurement*.yaml` esistente **non si ri-scaffolda**: vedi passo 7.
+
 1. **Leggi** `product/ideas/{slug}/idea.yaml` (contesto, `notes`, ultima voce
    di `rice_history` per capire cosa è stato valutato), **tutto** il materiale
    in `source/`, i file di `context/` pertinenti, ed eventuali analisi già
@@ -151,9 +160,13 @@ che esiste già. Se è visivo, copialo in `assets/` (passo 6).
    sappiamo, **cosa chiediamo, a chi e quando**, vincoli, parole che usiamo,
    mappa dei documenti. Gli esempi della fonte con numeri **si usano** come
    narrativa, marcati "illustrativi" (P4) — non si scartano e non diventano
-   mai stime.
+   mai stime. Se il brief esiste già (anche in bozza `stage: preliminary`),
+   proponi le modifiche invece di riscriverlo (regola "File già esistenti").
 
-6. **Scrivi i PRD** secondo `framework/schema/prd.template.md`:
+6. **Scrivi i PRD** secondo `framework/schema/prd.template.md` — se un PRD
+   esiste già, proponi le modifiche e applicale alla conferma del PM; mai
+   su un `approved`/`superseded` senza richiesta esplicita (regola "File
+   già esistenti"):
    - sezioni secondo `prd_kind`: `discovery` → *Cosa vogliamo imparare*
      (ipotesi, segnali di conferma/smentita in forma di comportamenti, varianti,
      protocollo di feedback, decisione attesa) al posto di *Metriche*;
@@ -186,6 +199,13 @@ che esiste già. Se è visivo, copialo in `assets/` (passo 6).
 
 7. **Scaffolda `measurement-N.yaml`** per ogni PRD (stessa numerazione del
    file `prd-N-*.md`), da `framework/schema/measurement.template.yaml`.
+   - **Se il file esiste già, non ri-scaffoldarlo.** Aggiungi solo le KPI
+     nuove della sezione Metriche; i campi già confermati
+     (`data_source.mode`, `data_source.path_ref`,
+     `measurement_window_weeks`, `baseline`/`target` dichiarati,
+     `readings`, `closure`) **non si toccano**. Se divergono dal PRD
+     (es. un target cambiato nel testo), **segnala la divergenza** al PM e
+     lascia a lui la scelta: non riallineare in silenzio.
    - **Caso normale** (`delivery` con KPI): una voce in `kpis` per ciascuna
      metrica della sezione Metriche (stesso `name`, `baseline`, `target`,
      `unit`). Non è una duplicazione: il PRD resta la fonte narrativa,
@@ -296,6 +316,11 @@ che esiste già. Se è visivo, copialo in `assets/` (passo 6).
       forma che prenderebbe se raccolto (correzione / decisione del PM /
       domanda per uno stakeholder / da validare con il `tech_reference` /
       segnale sul RICE / rischio dichiarato);
+    - **confronta con i panel precedenti** in `.reviews/` come
+      `prd-review-panel` (passo 4): i rilievi già presentati e non
+      raccolti sono "già lasciati in iterazione N", in fondo e in forma
+      compatta; tornano a pieno titolo solo se è cambiata la sezione a cui
+      si riferiscono;
     - **presenta i consigli al PM**, i più gravi e le tensioni per primi;
       il PM sceglie quali raccogliere. Solo per quelli: correzioni ai
       documenti (alla conferma), rischi nella sezione *Rischi*, domande

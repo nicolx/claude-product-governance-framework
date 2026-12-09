@@ -67,6 +67,17 @@ direttamente, questi passi sono tutto ciò che serve.
 
 2. Crea `product/ceremonies/{ceremony_type}/{periodo}/`. Se esiste già
    per lo stesso periodo, chiedi se integrare o è un errore.
+   - **Integrare significa aggiungere, mai riscrivere.** Le voci già
+     presenti in `decisions.yaml` (`decisions[]`, `approvals_reviewed`,
+     `reprioritizations`, `capacity_overrides`, `participants`…) sono
+     registrazioni di una riunione già avvenuta, confermate dal PM al
+     run precedente: si **aggiungono** le nuove in coda, senza rimuovere
+     né riformulare quelle esistenti. Un campo testuale già valorizzato
+     (`retro_notes`, `facilitator`) non si sostituisce: si integra, e se
+     il nuovo materiale lo contraddice si segnala la divergenza al PM
+     (playbook, "La provenienza dei campi: ciò che ha detto una persona
+     vince"). Conta le voci preesistenti: le riporti nel riepilogo del
+     passo 6.
    - **Prima di creare qualunque file**, esegui `git rev-parse HEAD` e
      tienilo come `base_sha` — è il punto a cui `rollback-ceremony`
      riporterà il repo se questo run va annullato. (Se stai integrando
@@ -79,10 +90,13 @@ direttamente, questi passi sono tutto ciò che serve.
      scrittura diretta, non passa da `pending/`.
 
 3. Salva il materiale grezzo (trascrizione, appunti) in `source/` dentro
-   la cartella, senza parafrasarlo via.
+   la cartella, senza parafrasarlo via. Se un file con lo stesso nome
+   esiste già (integrazione), salva il nuovo con un **suffisso**
+   (`trascrizione-2.md`, …): un file di `source/` non si sovrascrive mai.
 
 4. Estrai le decisioni atomiche e compila `decisions.yaml` da
-   `framework/schema/ceremony-decisions.template.yaml`: per ogni
+   `framework/schema/ceremony-decisions.template.yaml` (in integrazione:
+   aggiungi alle liste del file esistente, vedi passo 2): per ogni
    decisione, un `summary` breve e gli `impacts` — quali idee sono state
    ridiscusse, se è stato generato uno snapshot di roadmap, se è stata
    creata una voce in `approvals/`.
@@ -123,6 +137,10 @@ direttamente, questi passi sono tutto ciò che serve.
    riepilogo con gli allarmi di `nsm-watch`** se ce ne sono (è il segnale
    più strategico della cerimonia, per playbook), seguiti dalle scadenze
    `overdue`/`due_soon` di `mandate-watch` e `deadline-watch`.
+   In integrazione, dichiara in una riga quante voci preesistenti sono
+   state preservate (es. "integrato: 4 decisioni del run precedente
+   preservate, 3 aggiunte; `source/trascrizione-2.md` affiancata
+   all'originale").
 
    In coda al riepilogo, se la trascrizione mostra un comportamento
    ricorrente di uno stakeholder presente (contesta i numeri visti per

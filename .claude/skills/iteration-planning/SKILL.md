@@ -83,8 +83,18 @@ in aggiunta, i passi specifici sotto.
    1-10 — playbook, "Roadmap update & Iteration planning"). È qui, con la
    valutazione 80/20 in mano, che la stima diventa `estimate_basis:
    committed`: se c'era una stima `rough` da `prd-draft`, mostrala come
-   punto di partenza e chiedi di confermarla o correggerla. Aggiorna
-   `estimated_at`. Se l'istanza ha squad e `delivery.squad` è vuoto,
+   punto di partenza e chiedi di confermarla o correggerla. Se c'è già
+   una stima **`committed`** (di un Iteration Planning precedente), è un
+   valore dato dal team: **mostrala e chiedi se cambia** — non si
+   sovrascrive con un numero sentito di passaggio (playbook, "Chi
+   propone, chi decide, chi scrive", "La provenienza dei campi: ciò che
+   ha detto una persona vince"). Se dalla discussione emerge un numero
+   per un'iniziativa già partita, **chiarisci se è il residuo o il
+   totale**: `delivery` registra la stima **totale**, e lo schema non ha
+   un campo per il residuo — un residuo non la sostituisce, va in `notes`
+   dell'idea con la data ("residuo stimato al {data}: …") e tra le
+   `decisions` di `decisions.yaml`. Aggiorna `estimated_at` solo quando
+   la stima totale cambia. Se l'istanza ha squad e `delivery.squad` è vuoto,
    chiedi quale squad la prende (proponi quella che possiede gli `apps/`
    toccati).
    **Verifica di fattibilità**, per ogni stima: il carico settimanale
@@ -94,7 +104,15 @@ in aggiunta, i passi specifici sotto.
    c'è (o la competenza manca): dillo subito e chiedi al team se
    allungare la durata, ridurre lo scope (80/20) o se serve supporto
    esterno — non correggerla da solo.
-   - Scrittura **diretta** su `product/ideas/{slug}/idea.yaml`, blocco
+   - **Prima raccogli, poi conferma, poi scrivi.** Raccogli tutte le
+     stime e mostrale al PM in una tabella — idea · stima precedente
+     (`effort_by_competency`, durata, `estimate_basis`) · stima nuova ·
+     basis — e scrivi solo dopo la sua conferma. Vale soprattutto per le
+     stime **estratte da una trascrizione** (non dette in diretta dal team
+     al PM in conversazione): un numero letto in una trascrizione può
+     essere un'ipotesi, un residuo o un'altra iniziativa, e senza
+     conferma non si scrive.
+   - Alla conferma, scrittura **diretta** su `product/ideas/{slug}/idea.yaml`, blocco
      `delivery`: è un fatto di pianificazione, non una decisione di
      priorità — non passa da `product/approvals/pending/` (stessa logica
      di `deadline`/`rice_status`).
@@ -106,8 +124,9 @@ in aggiunta, i passi specifici sotto.
      nel blocco `platform` (`platform.effort_by_competency`,
      `platform.estimated_effort_weeks`, già raccolti all'intake o qui se
      emergono) — non `delivery`.
-   - **Sincronizza subito queste scritture** (stesso principio delle
-     watch): se hai scritto almeno un `idea.yaml`, esegui
+   - **Sincronizza subito queste scritture**, appena fatte dopo la
+     conferma (stesso principio delle watch): se hai scritto almeno un
+     `idea.yaml`, esegui
      `bash .claude/hooks/governance-sync.sh push "iteration-planning: stime delivery <periodo>" product/ideas/`
      prima di procedere — non aspettare il commit finale della cerimonia,
      che stage solo `product/ceremonies/` e `product/approvals/pending/`.
@@ -117,19 +136,25 @@ in aggiunta, i passi specifici sotto.
    servono M — quella parte è davvero così importante?". Registra gli
    esiti tra le `decisions` di `decisions.yaml`.
    È anche il momento per **confermare o correggere il `tech_reference`**
-   di ogni PRD in iterazione: se il team decide che il referente è un
-   altro (roster cambiato, carico, competenza più adatta emersa nella
-   discussione 80/20), aggiorna il frontmatter `tech_reference` del PRD e
-   la copia denormalizzata su `idea.yaml` — scrittura diretta, non passa
-   da `pending/` (stessa logica di `delivery.estimated_effort_weeks`).
-   Sincronizza subito queste scritture come le stime del passo 3. Se una storia non ha un
+   di ogni PRD in iterazione: se il team indica un altro referente
+   (roster cambiato, carico, competenza più adatta emersa nella
+   discussione 80/20), **non scriverlo subito**: proponi il cambio al
+   checkpoint di fine passo, e solo dopo il **sì esplicito del PM**
+   aggiorna il frontmatter `tech_reference` del PRD e la copia
+   denormalizzata su `idea.yaml` (come `team-fit`, passo 6). Il valore
+   deve corrispondere a un `members[].name` di
+   `product/reference/team.yaml`: se non c'è, chiedi se è un refuso o se
+   il membro va aggiunto con `team-roster`. Scrittura diretta, non passa
+   da `pending/`; sincronizzala subito dopo la conferma, come le stime
+   del passo 3 (`governance-sync.sh push "iteration-planning:
+   tech_reference <periodo>" product/ideas/ product/prds/`). Se una storia non ha un
    criterio di accettazione chiaro, va segnalato, non lasciato implicito.
    Se la valutazione porta il team a **spostare una voce tra bucket** del
    piano (es. un'iniziativa che non è pronta per lo sviluppo torna in
    `analysis_todo`) o a **toglierla**, quello confluisce nel passo 5.
    Chiudi con un **checkpoint** (playbook, "Diritto di parola dopo ogni
-   passo"): la parola al PM sulle voci discusse prima di generare la
-   proposta aggiornata.
+   passo"): la parola al PM sulle voci discusse e sui cambi di
+   `tech_reference` proposti, prima di generare la proposta aggiornata.
 
 4b. **Ricalcola il capacity check** del piano con le stime `committed`
    del passo 3 e i bucket dopo il passo 4 — stesse regole del Backlog

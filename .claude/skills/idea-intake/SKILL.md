@@ -71,7 +71,11 @@ In questa modalità:
   - `product_line` inferita da component/label/progetto della card
     confrontati con i `name` di `product/reference/product-lines.yaml`,
     altrimenti `delivery_watch.default_product_line`, altrimenti `""`.
-  - `proposer` = reporter della card se disponibile, altrimenti `""`.
+  - `proposer: ""` — il reporter di una card spesso non è chi ha
+    proposto l'iniziativa, e gli avvisi di delivery vanno a
+    `idea.proposer`: non si presume. Il reporter, se c'è, va in `notes`
+    come riga `Jira: reporter <nome>`; il PM conferma il proponente al
+    triage del backfill.
   - `created_at` = data di **creazione della card** (non la data del
     backfill — stessa regola dell'intake storico: le watch contano il
     tempo trascorso da qui).
@@ -101,7 +105,8 @@ In questa modalità:
   `rice-update`/`backlog-refinement` come sempre).
 - **`backfill_review_needed: true`** — è ciò che segnala a
   `delivery-watch` (triage) e a `backlog-refinement` che
-  classificazione/product_line/summary/scadenza sono abbozzati e vanno
+  classificazione/product_line/proposer/summary/scadenza sono abbozzati
+  (o vuoti) e vanno
   confermati dal PM (o l'idea riconciliata con un candidato, o archiviata
   come `declined`/`aborted` se è lavoro spurio).
 - **NON** creare un nuovo ticket sul tracker (esiste già), **non**
@@ -357,6 +362,11 @@ Fuori da questa modalità, la skill si comporta come descritto nei
    dichiarato non pertinente con un motivo. Per una mail breve il registro è
    facoltativo (dillo nel riepilogo). Serve a `prd-draft` per dimostrare che
    nessun punto si è perso tra conversazione e specifica (playbook, P3).
+   Se il PM conferma che il materiale aggiorna un'idea **esistente** (il
+   dubbio di duplicato del principio guida), il suo registro **non si
+   rigenera**: si aggiungono solo i punti nuovi e quelli già presenti non
+   cambiano — stessa regola di `inbox-triage`, passo 3, "Se la destinazione
+   ha già un registro".
 
 7. **Scrivi `idea.yaml`** a partire da
    `framework/schema/idea.template.yaml`, compilando i campi noti. **Non

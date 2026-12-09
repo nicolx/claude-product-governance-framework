@@ -117,8 +117,10 @@ e le label (item non di stato) producono gli eventi indicati sotto.
 - `suggested_audience` si deriva **sempre** da
   `product/reference/product-lines.yaml` (voce con `name ==
   idea.product_line` → `stakeholders: []`) + `idea.proposer` (se
-  esterno). È un **default**: il PM conferma/edita i destinatari prima
-  di mandare.
+  esterno; se vuoto — tipico di un'idea di backfill non ancora
+  confermata — solo gli stakeholder della `product_line`, senza
+  ricavarlo dal reporter della card). È un **default**: il PM
+  conferma/edita i destinatari prima di mandare.
 - Dedup: `card_id` + `event_type` + `occurred_at`. Un evento già in
   `queue[]` (anche `sent`/`dismissed`) non si ri-accoda.
 
@@ -507,6 +509,9 @@ e le label (item non di stato) producono gli eventi indicati sotto.
      (conferma del PM). Se nessun candidato è quello giusto, svuota
      `backfill_candidates` e prosegui.
    - Il PM conferma/corregge `classification`, `product_line`,
+     `proposer` (vuoto nel backfill: proponi come candidato il reporter
+     della card, dalla riga `Jira: reporter` in `notes` — il PM lo tiene,
+     indica chi ha davvero proposto l'iniziativa, o lo lascia vuoto),
      `summary` e la scadenza abbozzata dalla `duedate` (tenerla,
      correggerla o toglierla — `deadline.note` riscritta col motivo del
      PM); se è lavoro spurio → `status: declined`/`aborted` +

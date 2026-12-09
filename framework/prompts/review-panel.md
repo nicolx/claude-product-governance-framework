@@ -92,6 +92,10 @@ caricatura della persona.
    - **verifica** i rilievi di fatto prima di portarli al PM: un "il modulo X non esiste"
      del revisore IT si controlla nel codice; un rilievo smentito dai documenti si scarta
      dicendolo;
+   - **confronta con i panel precedenti** in `.reviews/`: un rilievo già presentato e non
+     raccolto dal PM è "già lasciato in iterazione N" e va in fondo, in forma compatta;
+     torna a pieno titolo solo se è cambiata la **sezione** a cui si riferisce (non il PRD
+     in generale). Un rilievo già raccolto e risolto non si ripresenta;
    - **presenta i consigli al PM**, i più gravi e le tensioni per primi; per quelli che
      sceglie di raccogliere, la forma che prendono:
      - **correzione** — il documento è incompleto o sbagliato, e la correzione non richiede
@@ -111,7 +115,8 @@ caricatura della persona.
 4. **Seconda passata** solo se il PM la chiede, con i personaggi che indica.
 5. **Registra** in `product/prds/{slug}/.reviews/panel-{YYYY-MM-DD}-iterazione-{N}.md`: il
    panel (chi e perché), cosa ha ricevuto ciascuno, il verdetto di ciascuno con le sue
-   condizioni, la tabella rilievo → gravità → raccolto sì/no → forma (correzione fatta,
+   condizioni, la tabella rilievo → sezione → gravità → raccolto sì/no/già lasciato in
+   iterazione N → forma (correzione fatta,
    decisione del PM con data, domanda `DQ-..`, rischio dichiarato), le tensioni tra
    personaggi, i rilievi scartati in verifica.
 

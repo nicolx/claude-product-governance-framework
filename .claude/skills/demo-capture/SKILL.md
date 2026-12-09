@@ -90,7 +90,12 @@ nota per la card — non nascosti.
      (playbook, "Ambienti e utenti di prova"). Allo scaffold, proponi
      ambiente e utente dal registro; se l'utente adatto non c'è, registralo
      come `status: wanted` (`wanted_by: "demo-capture <idea>"`, come fa
-     `app-test` al passo 2) e dillo al PM. I campi `base_url`/`auth.*_env`
+     `app-test` al passo 2) e dillo al PM. Stesse regole di `app-test`
+     passo 2: se l'utente esiste `active` e mancano solo le credenziali su
+     questo clone, il registro non si tocca (si spiega al PM come
+     ottenerle); e se c'è una voce `retired` della stessa persona/ruoli
+     sullo stesso ambiente, citane al PM il motivo (`status_note`) e
+     **non riproporla come `wanted` senza un suo sì**. I campi `base_url`/`auth.*_env`
      restano solo come ripiego per recipe scritte prima del registro.
 
 3. **Scegli la modalità di cattura** (`capture.mode` nella recipe):

@@ -54,6 +54,63 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-provenienza-nelle-skill · Le skill non sovrascrivono più ciò che il PM o il team hanno deciso
+
+- **Impatto**: nessuna
+- **Cosa cambia**: applicata a tutte le skill la regola "ciò che ha
+  detto una persona vince" (playbook, "La provenienza dei campi").
+  In pratica:
+  - `inbox-triage`/`idea-intake`: materiale nuovo su un'idea esistente
+    **aggiunge** punti al registro `key-points.yaml`, senza rigenerarlo;
+    le esclusioni confermate restano, un punto escluso non si riapre;
+  - `discovery-questions`: una domanda che il PM dice di non porre
+    diventa `dropped` con il suo motivo e non torna al giro dopo;
+  - `prd-draft`: se brief, PRD o `measurement*.yaml` esistono già,
+    propone solo le modifiche; un `measurement*.yaml` non si
+    ri-scaffolda e le scelte del PM (fonte dati, path, finestra) restano;
+  - `prd-review-panel`: un consiglio lasciato dal PM torna solo se la sua
+    sezione è cambiata (il registro del panel ha ora la colonna
+    *sezione*);
+  - `iteration-planning`: le stime si scrivono dopo la conferma del PM,
+    una `committed` esistente non si sovrascrive con un residuo, e il
+    cambio di referente tecnico chiede il sì del PM;
+  - `log-ceremony`: integrare un run aggiunge decisioni, non le riscrive;
+  - `rollback-ceremony`: attribuisce i commit al run per prefisso e
+    finestra temporale, non per file toccati; riapplica dopo il revert
+    gli invii che il PM aveva dichiarato fatti; non annulla i rifiuti;
+  - `app-test`/`demo-capture`: credenziali mancanti su un clone non
+    declassano un utente attivo, e un utente ritirato non torna
+    `wanted` senza il sì del PM;
+  - `report-render`: i valori compilati a mano dal PM nei campi `ask_pm`
+    si conservano alla rigenerazione (riga `valori del PM` nel blocco di
+    provenienza del report);
+  - `sync-framework-updates`: un "no" esplicito a una voce del changelog
+    si registra in `framework.declined_updates` e non si ripropone.
+- **Cosa fare nell'istanza**: niente. I report già generati non hanno la
+  riga `valori del PM`: alla prima rigenerazione `report-render` chiede
+  se tenere i valori compilati.
+- **Già a posto se**: sempre.
+
+---
+
+### 2026-12-09-backfill-proposer · Il reporter di una card Jira non diventa più il proponente dell'idea
+
+- **Impatto**: migrazione
+- **Cosa cambia**: un'idea creata per backfill da `delivery-watch` ha
+  `proposer` vuoto; il reporter della card va in `notes` (`Jira:
+  reporter <nome>`) e il PM conferma il proponente al triage del
+  backfill. Prima il reporter (spesso uno sviluppatore) diventava
+  proponente, e gli avvisi di delivery e di conclusione andavano a lui.
+- **Cosa fare nell'istanza**: per le idee con `source.type:
+  jira_backfill`, il PM verifica che `proposer` sia davvero chi ha
+  chiesto l'iniziativa (il reporter è in `source/jira-<key>.md`);
+  correggerlo o svuotarlo in conversazione. Nessuna modifica in massa.
+- **Già a posto se**: nessuna idea con `source.type: jira_backfill`,
+  oppure nessuna ha `proposer` uguale al reporter registrato nel suo
+  `source/jira-<key>.md`.
+
+---
+
 ### 2026-12-09-approvazioni-sulla-base · Una proposta vecchia non scavalca più una decisione presa dopo
 
 - **Impatto**: nessuna

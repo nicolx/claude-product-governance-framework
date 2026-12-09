@@ -28,7 +28,7 @@ fast-forward-only (playbook, "Sincronizzazione dell'istanza"). Quindi:
 - Modifiche non committate / file non tracciati → `git restore` / `rm`
   mirati, con conferma.
 
-## Fuori scope: decisioni già approvate
+## Fuori scope: decisioni già approvate (o rifiutate)
 
 Se una proposta creata dal run è **già stata approvata**
 (`pending-approval` l'ha spostata in `product/approvals/decided/` con
@@ -73,13 +73,38 @@ o intervento git esplicito dell'utente).
 
 3. **Classifica i commit del run.** `git rev-list --reverse base_sha..HEAD`.
    Per ciascun commit determina:
-   - **appartiene al run?** — tocca `product/ceremonies/{tipo}/{periodo}/`,
-     o i `product/approvals/pending/` creati dal run, o gli `idea.yaml`/
-     `nsm-tracking.yaml` scritti dalle watch/`iteration-planning` durante
-     il run. I commit che **non** appartengono al run (push di un
-     collega, un `rice-update` scollegato, un'altra cerimonia) vanno
-     mostrati ma **mai** revertati d'ufficio: elencali e chiedi conferma
-     esplicita dell'insieme da annullare. In caso di dubbio, chiedi.
+   - **appartiene al run?** — non basta che tocchi gli stessi file: lo
+     decidono **due criteri insieme**.
+     1. **Messaggio di commit**: ogni skill chiude con
+        `governance-sync.sh push "<skill>: …"`, quindi il prefisso dice
+        chi ha scritto. Appartengono al run i prefissi della skill di
+        cerimonia (`backlog-refinement:`, `iteration-planning:`), di
+        `log-ceremony:` e delle skill che la cerimonia richiama durante
+        il run: `context-watch:`, `context-intake:`, `delivery-watch:`,
+        `idea-intake:` (backfill), `path-watch:`, `jira-sync:`
+        (riconciliazione), `rice-update:`, `roadmap-snapshot:`,
+        `discovery-questions:`, `report-render:` (le singole watch
+        `nsm-watch:`/`mandate-watch:`/`deadline-watch:`/`rice-watch:`/
+        `measurement-watch:` se lanciate a parte invece che inline nella
+        sweep). I commit `pending-approval:` della camminata della coda
+        seguono il punto "proposta poi approvata" sotto.
+     2. **Finestra temporale**: la data del commit cade tra `started_at`
+        e `completed_at` di `.run-meta.yaml` (fino a `HEAD` se il run è
+        `running`, cioè interrotto). Il commit `log-ceremony:` di
+        chiusura arriva subito dopo `completed_at` (lo scrive nello
+        stesso passo): è incluso.
+     Un commit che soddisfa entrambi appartiene al run. Un commit di
+     un'altra skill o del PM **sugli stessi file** — anche dentro la
+     finestra, o subito dopo la chiusura (es. una `deadline` cambiata in
+     conversazione, un `rice-update` scollegato, il push di un collega,
+     un'altra cerimonia) — **non** appartiene al run: va mostrato a parte
+     con il suo messaggio e il suo autore, e **mai** revertato d'ufficio;
+     chiedi conferma esplicita commit per commit se l'utente vuole
+     includerlo. Se annullare il run tocca gli stessi file di uno di
+     questi commit, segnalalo: il revert potrebbe andare in conflitto
+     (passo 5). Prefisso ambiguo o assente, o finestra mancante
+     (`.run-meta.yaml` ricostruito al passo 1): **chiedi**, non
+     attribuire.
    - **è già pushato?** — confronta con `git rev-list base_sha..@{u}`
      (se il branch ha upstream). Determina l'insieme "pushati" e
      "solo locali".
@@ -95,8 +120,13 @@ o intervento git esplicito dell'utente).
      `iteration.current`/`iteration.bucket` scritti sulle `idea.yaml`:
      tutta questa catena resta fuori scope, non solo il file di
      iterazione.
+     Una proposta **rifiutata** è anch'essa una decisione umana: il
+     record in `decided/` con `decision: rejected` e il suo motivo
+     restano dove sono (il commit `pending-approval:` del rifiuto non si
+     reverta), anche se il commit che aveva creato la proposta viene
+     revertato. Non c'è nulla da disfare nel `target_file`.
      Una proposta `iteration_plan` **ancora in `pending/`** (non
-     approvata — il caso normale subito dopo la cerimonia) fa invece
+     decisa — il caso normale subito dopo la cerimonia) fa invece
      parte dei commit del run e viene revertata come gli altri.
      I report rigenerati in chiusura del run (`product/reports/`, nel
      commit di `log-ceremony`) appartengono al run: il revert riporta la
@@ -135,6 +165,22 @@ o intervento git esplicito dell'utente).
        elencano.
      Se un oggetto è stato modificato da qualcuno dopo il run, ripristinare
      cancellerebbe il suo lavoro: segnalalo e chiedi.
+   - gli **invii dichiarati dal PM** durante il run: nei commit del run
+     cerca le transizioni a `reply_status: sent`/`waived` di
+     `requester_reply`/`followup_replies`, a `notice_status: sent`/
+     `waived` di `conclusion_notices` (e lo `status: done`/`aborted` o
+     `closure.closed: true` che ne è seguito), i `sent_at` di
+     `clarification` e delle voci di coda di `delivery-watch`
+     (`product/reference/delivery-watch.yaml`, `triage_status: sent`), gli
+     `invite_status: sent`/`waived` di `discovery/questions.yaml`. Sono
+     **fatti accaduti fuori dal repo**: la mail è partita, lo stakeholder
+     l'ha letta. Il revert li riporterebbe in bozza, e un rerun della
+     cerimonia li riproporrebbe come da mandare — rischio di **doppio
+     invio**. Elencali uno per uno (idea, destinatario, data) e proponi
+     di **riapplicarli dopo il revert**, in un commit successivo, con i
+     valori esatti dichiarati dal PM (`sent_at`, `waived_reason`, testo
+     inviato). Default: **riapplicarli**; uno che il PM indica come mai
+     davvero inviato resta revertato.
 
    **Fermati e chiedi conferma esplicita.** Non procedere su un "ok"
    implicito o perché l'utente sembrava d'accordo prima.
@@ -155,6 +201,14 @@ o intervento git esplicito dell'utente).
    - Se hai conservato la trascrizione: `git add` della cartella
      `-void-{n}` e includila nel commit di rollback (o un commit
      dedicato dopo il reset).
+   - **Riapplica gli invii dichiarati** confermati nel piano (passo 4):
+     dopo il revert/reset, riscrivi sui file di destinazione solo quei
+     campi (`reply_status`/`notice_status`/`triage_status`/
+     `invite_status`, `sent_at`, `waived_reason`, testo inviato, e lo
+     `status`/`closure.closed` che ne dipendeva), poi un commit dedicato
+     `rollback-ceremony: riapplicati <n> invii dichiarati <ceremony_type> <period>`.
+     Mai nello stesso commit del revert: il registro deve mostrare che
+     il run è stato annullato **e** che quegli invii restano avvenuti.
 
 6. **Aggiorna la traccia.** Nel `-void-{n}/.run-meta.yaml` (se creato)
    scrivi `status: rolled_back`, `rolled_back_at`, `rollback_ref` (SHA
@@ -183,4 +237,8 @@ o intervento git esplicito dell'utente).
 - Mai annullare una decisione già in `product/approvals/decided/` con
   `decision: approved` — è fuori scope, si segnala e basta.
 - Mai risolvere da soli un conflitto di revert — abort, ferma, riferisci.
+- Mai attribuire un commit al run per i soli file che tocca: servono il
+  prefisso del messaggio e la finestra di `.run-meta.yaml`.
+- Mai lasciare in bozza, per effetto del revert, un invio che il PM ha
+  dichiarato fatto: si riapplica dopo, salvo suo diverso avviso.
 - Non cancellare la trascrizione grezza senza aver chiesto se conservarla.

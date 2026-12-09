@@ -93,6 +93,14 @@ segnalalo e fermati. L'idea deve esistere in `product/ideas/`. Per un'idea
    Per ogni lacuna scrivi `gap`, `gap_ref`, `why_it_matters` (quale
    decisione o artefatto cambia) e `affects`. **Scarta le lacune la cui
    risposta non cambierebbe nulla** e dillo nel recap.
+   **Escludi anche le lacune già scartate dal PM**: quelle il cui `gap` o
+   `gap_ref` corrisponde a una domanda `dropped` del registro. Nel recap
+   basta una riga ("N lacune già scartate dal PM"). Una lacuna scartata
+   si riapre solo se il PM lo chiede, o se la sua fonte è cambiata in modo
+   sostanziale (il punto chiave, la sezione del brief o il parametro RICE
+   da cui nasce): allora chiedi al PM se riproporla, citando il
+   `drop_reason` — mai riproposta in silenzio (playbook, "La provenienza
+   dei campi: ciò che ha detto una persona vince").
 
 4. **A chi chiederlo.** Per ogni lacuna, chi ha la risposta: proponente,
    attori del brief (anche indiretti: chi paga, chi va convinto, chi
@@ -128,7 +136,11 @@ segnalalo e fermati. L'idea deve esistere in `product/ideas/`. Per un'idea
    interlocutore — `DQ`, domanda, famiglia, perché conta, priorità — più
    le lacune scartate. Chiedi: con chi è il prossimo incontro (o i
    prossimi), quando, quanto dura, se serve un invito/pre-read. Il PM può
-   togliere, riformulare, spostare domande. **Applica il metodo anche a
+   togliere, riformulare, spostare domande. Quando ne **toglie** una,
+   chiedi quale delle due: "non in questo incontro" (resta `open` per il
+   prossimo) o "da non porre" (`status: dropped` + `drop_reason` con le
+   parole del PM — mai presunto; senza risposta, resta `open`).
+   **Applica il metodo anche a
    lui**: se una domanda del PM è chiusa o suggerisce la risposta,
    proponi la versione aperta e spiega perché in una riga — senza
    insistere oltre una volta.
@@ -153,7 +165,9 @@ segnalalo e fermati. L'idea deve esistere in `product/ideas/`. Per un'idea
    `invite_status: drafted`.
 
 8. **Aggiorna il registro**: domande nuove con `status: planned` (quelle
-   nella guida) o `open`, voce in `meetings` (`status: prepared`,
+   nella guida) o `open`, quelle tolte dal PM come "da non porre" con
+   `status: dropped` e `drop_reason` (restano nel registro: è ciò che
+   impedisce di riproporle al passo 3), voce in `meetings` (`status: prepared`,
    `guide_ref`, `planned_for`). Se l'incontro è il meeting di
    approfondimento pre-RICE, aggiorna anche
    `rice_status.deep_dive.scheduled_for` quando il PM dà la data (cattura

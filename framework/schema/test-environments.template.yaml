@@ -78,6 +78,9 @@ environments: []
 #   broken  → l'ultimo login è fallito (password cambiata, utente
 #             bloccato, MFA cambiata) — ripararlo con test-accounts.
 #   retired → non più usato; resta come storico, app-test lo ignora.
+#             Il motivo va in status_note: app-test/demo-capture lo citano
+#             al PM e non registrano un wanted della stessa persona/ruoli
+#             sullo stesso ambiente senza un suo sì.
 #
 # La DISPONIBILITÀ delle credenziali è un fatto del singolo clone (il file
 # locale di un collega non è il tuo): non si scrive qui, la calcola

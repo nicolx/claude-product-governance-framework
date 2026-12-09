@@ -65,9 +65,9 @@ Un rilievo che tocca il RICE **non** si risolve qui: si propone
      allegati, `measurement*.yaml`;
    - `idea.yaml` dell'`idea_id` (classification, ultima voce di
      `rice_history`, `delivery`, `monitoring`, `tech_reference`);
-   - `.reviews/` esistenti (letture a freddo e panel precedenti: non
-     riproporre rilievi già decisi dal PM, salvo che il testo sia
-     cambiato);
+   - `.reviews/` esistenti (letture a freddo e panel precedenti: servono
+     al confronto del passo 4 — un rilievo già deciso o già lasciato dal
+     PM non torna come nuovo);
    - `product/reference/review-personas.yaml` se esiste;
    - `product/reference/stakeholders.yaml` (solo per scegliere ed
      eventualmente costruire una lente di stakeholder);
@@ -94,11 +94,23 @@ Un rilievo che tocca il RICE **non** si risolve qui: si propone
    documenti), fai emergere le tensioni tra personaggi, e per ogni rilievo
    indica che forma prenderebbe se raccolto (correzione / decisione del PM
    / domanda per uno stakeholder / da validare con il `tech_reference` /
-   segnale sul RICE / rischio dichiarato). Presenta al PM:
+   segnale sul RICE / rischio dichiarato).
+   **Confronta poi ogni rilievo con i panel precedenti** in `.reviews/`
+   (tabella rilievo → sezione → raccolto sì/no). Un rilievo già
+   presentato e **non raccolto** dal PM è un consiglio **lasciato**: è
+   una sua scelta, non una lacuna da riproporre (playbook, "Chi propone,
+   chi decide, chi scrive", "La provenienza dei campi: ciò che ha detto
+   una persona vince"). Marcalo "già lasciato in iterazione N" e mostralo
+   solo in forma compatta, in fondo. Torna a pieno titolo **solo se è
+   cambiata la sezione** a cui si riferisce — non basta che il PRD sia
+   cambiato altrove: la seconda passata arriva sempre dopo correzioni.
+   Un rilievo già raccolto e risolto non si ripresenta. Presenta al PM:
    - una riga per personaggio: verdetto e motivo principale;
    - i **blocker** e le **tensioni** per primi, ciascuno con le opzioni e
      una raccomandazione;
    - poi i `major`, poi i `minor` in forma compatta;
+   - in fondo, i rilievi **già lasciati** in un'iterazione precedente,
+     una riga ciascuno con l'iterazione;
    - ogni riga indirizzabile (`P-01`, `P-02`…) così il PM può rispondere
      "P-03 lo mettiamo nei rischi, P-05 correggi, il resto lascia".
    Il PM non deve rispondere a tutto né motivare ciò che lascia: un

@@ -82,8 +82,9 @@ segnalalo invece di procedere.
    usa `bash .claude/hooks/governance-dump.sh ideas`, una sola lettura).
    Poi presenta le voci in tre gruppi:
    - **Da fare** — voci `setup`/`migrazione`/`migrazione-meccanica` il
-     cui controllo non è soddisfatto: cosa si guadagna, i passi della
-     voce, la skill da lanciare;
+     cui controllo non è soddisfatto e che non sono in
+     `framework.declined_updates` (passo 7): cosa si guadagna, i passi
+     della voce, la skill da lanciare;
    - **Già a posto** — una riga per voce;
    - **Nessuna azione** — voci `nessuna`: cosa cambia nel lavoro
      quotidiano, in una o due righe.
@@ -114,10 +115,29 @@ segnalalo invece di procedere.
    l'istanza, perché l'init raccoglie già lo stato corrente del
    framework.
 
+   **Rimandata non è rifiutata.** Se il PM dice esplicitamente che una
+   voce non la vuole (non "dopo", ma "no": la funzione non serve a
+   questa istanza), chiedigli il motivo e registralo in
+   `.governance/config.yaml` sotto `framework.declined_updates`, una
+   voce `{id, reason, declined_at}` — il motivo è quello dato dal PM,
+   mai presunto; senza motivo, la voce resta rimandata. È una scrittura
+   di questa skill su sua conferma, come `framework.upstream_ref`, e si
+   sincronizza con
+   `bash .claude/hooks/governance-sync.sh push "sync-framework-updates: rifiutata <id>" .governance/config.yaml`.
+   Le voci in `declined_updates` **non si ripropongono** (playbook, "La
+   provenienza dei campi: ciò che ha detto una persona vince" — non si
+   ripropone ciò che il PM ha tolto): escono dal gruppo "Da fare" del
+   passo 6 e si elencano in una sola riga — *"N voci rifiutate,
+   `sync-framework-updates riconsidera <id>` per riaprirne una"*. Se il
+   PM ne riapre una (`riconsidera <id>`, o lo chiede a parole), togli la
+   voce dalla lista (stesso push, `"sync-framework-updates: riconsiderata <id>"`)
+   e ripresentala come "da fare".
+
 8. **Registra la versione integrata**: dopo un merge riuscito, scrivi
    `framework.upstream_ref` = `git rev-parse upstream/main` in
-   `.governance/config.yaml` (è l'unica chiave della config che questa
-   skill scrive, ed è un fatto di sincronizzazione, non una scelta del
+   `.governance/config.yaml` (con `framework.declined_updates` del passo
+   7 sono le uniche chiavi della config che questa skill scrive;
+   `upstream_ref` è un fatto di sincronizzazione, non una scelta del
    PM) e sincronizza con
    `bash .claude/hooks/governance-sync.sh push "sync-framework-updates: upstream_ref <sha breve>" .governance/config.yaml`.
 

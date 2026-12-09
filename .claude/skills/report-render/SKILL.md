@@ -67,8 +67,15 @@ Due modalità:
 4. **Componi** seguendo lo `Scheletro` e le `Regole di composizione` del
    modello, campo per campo secondo `fields`, applicando
    `filters.product_lines`. Per ogni voce in `gaps`:
-   - `ask_pm` → chiedi il valore al PM in conversazione; se non lo dà,
-     scrivi "da compilare" in modo visibile;
+   - `ask_pm` → se il report dello stesso periodo esiste già e il PM vi
+     aveva compilato il campo, **riprendi il suo valore** (dalla riga
+     `valori del PM` del blocco di provenienza, passo 5): è un valore
+     dichiarato da una persona, non un dato derivato, e la rigenerazione
+     non lo cancella (playbook, "La provenienza dei campi: ciò che ha
+     detto una persona vince"). Chiedi al PM in conversazione solo le
+     lacune ancora vuote, e mostra quelle riprese perché possa cambiarle
+     se vuole. Se non dà un valore, scrivi "da compilare" in modo
+     visibile;
    - `leave_blank` → "da compilare" visibile;
    - `omit` → togli il campo.
    Mai un valore stimato o dedotto per riempire una lacuna. Ogni elenco
@@ -86,12 +93,20 @@ Due modalità:
    ```markdown
    <!-- report-render · vista: <name> · modello: <model> · generato: <data>
         fonti: <path del piano/snapshot usati> · NON modificare a mano:
-        correggi la fonte e rigenera -->
+        correggi la fonte e rigenera
+        valori del PM: <campo>=<valore>; … -->
    ```
+
+   La riga `valori del PM` elenca le lacune `ask_pm` compilate dal PM
+   (omettila se non ce ne sono): è la fonte da cui la rigenerazione
+   successiva dello stesso periodo le riprende.
 
    Se il file del periodo esiste già, rigeneralo (è derivato): mostra al
    PM cosa cambia rispetto alla versione precedente prima di
-   sovrascrivere.
+   sovrascrivere, e quali valori del PM sono stati ripresi. Se la
+   versione precedente non ha la riga `valori del PM` (scritta prima di
+   questa regola) ma un campo `ask_pm` vi risulta compilato, mostralo al
+   PM e chiedi se tenerlo: non riprenderlo né perderlo in silenzio.
 
 6. **Distribuzione.** Se `audience` è `team`, fermati qui: il report è
    interno. Altrimenti prepara una proposta
@@ -163,14 +178,20 @@ Passi del render, con queste differenze:
   "Commenti" di `roadmap-di-lavoro`), la cerimonia appena registrata è
   già nel dump (`decisions.yaml` scritto da `log-ceremony` al passo 4) ed
   è la fonte più recente.
-- **Lacune `ask_pm`**: una sola domanda al PM con tutte le lacune
-  insieme, non una per campo; senza risposta, "da compilare" visibile.
+- **Lacune `ask_pm`**: se il report del periodo esiste già, i valori che
+  il PM vi aveva compilato si **riprendono** (riga `valori del PM` del
+  blocco di provenienza, passo 5) — sono suoi, non derivati. La domanda
+  al PM riguarda solo le lacune ancora vuote (o quelle che dice di voler
+  cambiare): una sola domanda con tutte insieme, non una per campo;
+  senza risposta, "da compilare" visibile.
 - **Periodo**: quello del `period_format` del modello alla data della
   cerimonia/approvazione. Se il report del periodo esiste già (seconda
   cerimonia della stessa settimana, approvazione dopo la cerimonia), si
-  **sovrascrive senza chiedere** — è derivato — e nel riepilogo al PM si
+  **sovrascrive senza chiedere** — è derivato, tranne i valori `ask_pm`
+  del PM, che si riprendono (punto sopra) — e nel riepilogo al PM si
   dice cosa è cambiato rispetto alla versione precedente (voci
-  entrate/uscite/spostate, RICE e scadenze cambiate, commenti nuovi).
+  entrate/uscite/spostate, RICE e scadenze cambiate, commenti nuovi) e
+  quali valori del PM sono stati ripresi.
 - **Distribuzione**: come al passo 6. Se esiste già in `pending/` un
   `outbound_comm` per la stessa vista e lo stesso periodo, **aggiornalo**
   invece di crearne un secondo (una sola comunicazione per vista e

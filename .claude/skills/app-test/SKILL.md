@@ -66,15 +66,33 @@ partire — in particolare le regole di produzione.
      ruoli adatti al compito, e credenziali pronte su questo clone
      (`bash .claude/hooks/test-credentials.sh status`). Proponi la scelta
      al PM se ce n'è più d'uno plausibile.
-   - **Se l'utente giusto non c'è** (nessuno con quel ruolo, o le sue
-     credenziali non sono su questo clone): non ripiegare su un utente
+   - **Se l'utente giusto esiste ma le credenziali non sono su questo
+     clone** (`status: active`, `test-credentials.sh status` lo dà
+     mancante): **non toccare il registro**. La disponibilità delle
+     credenziali è un fatto del singolo clone, non del registro condiviso
+     (vedi il commento in `framework/schema/test-environments.template.yaml`):
+     un `wanted` qui direbbe ai colleghi che l'utente manca, ed è falso.
+     Di' al PM come ottenerle: se il riferimento è `op://`/`keychain:`/
+     `env:`, quale vault o variabile gli serve (chiedi all'`owner`); se è
+     `local:`, il file locale con `test-credentials.sh init-local` e il
+     valore inserito da lui (o via `test-accounts`, se lo dà in
+     conversazione).
+   - **Se l'utente giusto non c'è** (nessun utente con quel ruolo/persona
+     sull'ambiente scelto): non ripiegare su un utente
      con altri permessi spacciando l'esito come equivalente, e **mai** su
-     un account personale o di un cliente reale. Aggiungi al registro una
+     un account personale o di un cliente reale.
+     **Prima di registrare un `wanted`, cerca una voce `status: retired`**
+     con la stessa persona/ruoli sullo stesso ambiente: se c'è, qualcuno
+     l'ha ritirata apposta. Cita al PM il motivo (`status_note`, `notes`)
+     e **non riproporla senza un suo sì** (playbook, "La provenienza dei
+     campi: ciò che ha detto una persona vince" — non si ripropone ciò che
+     il PM ha tolto). Altrimenti, aggiungi al registro una
      voce `status: wanted` con persona/ruoli/ambiente, `wanted_since` e
      `wanted_by` (questo compito) — o aggiorna quella che c'è già — e
      dillo al PM: è la lista di cosa chiedere a chi crea gli utenti.
      Quando le credenziali compaiono, l'hook di sessione lo segnala e
-     `test-accounts` lo attiva. Poi chiedi se procedere con un utente
+     `test-accounts` lo attiva.
+   - In entrambi i casi, poi chiedi se procedere con un utente
      diverso (dichiarandone il limite nel record) o fermarsi.
 
 3. **Verifica driver e ambiente.** Probe del driver dichiarato (per
