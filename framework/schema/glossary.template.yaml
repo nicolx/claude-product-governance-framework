@@ -1,27 +1,84 @@
 # Template per product/reference/glossary.yaml
 #
 # Glossario di dominio di QUESTA istanza: un solo vocabolario condiviso tra
-# business e tecnologia (playbook, "Complete analysis" — Domain Driven Design:
-# dare nomi alle cose). Locale, non nel framework: è specifico del business.
+# prodotto, business e tecnologia (playbook, "Il glossario: ogni parola
+# chiave decisa si annota"). Locale, non nel framework: è specifico del
+# business.
 #
-# Chi scrive:
+# Due cose in un file:
+#   - la KEYWORD — la parola decisa e come si dice in ciascuno dei tre
+#     mondi: prodotto (term: backlog, brief, PRD), business (stakeholder,
+#     vendite, finance, legal) e tech (l'identificatore nel codice e il
+#     bounded context in cui vale);
+#   - il DIZIONARIO — cosa significa (definition), in parole che capisce un
+#     nuovo assunto, con un esempio d'uso e i termini da non confondere.
+# Una voce senza definition non è una voce: è una parola in attesa.
+#
+# Coordinamento con l'audit framework (claude-audit-framework, criterio 2.8
+# e principio 20): nel codice delle app in apps/ si scrive in inglese, e i
+# termini che restano nella lingua del dominio sono dichiarati nella sezione
+# "Domain language" di apps/<slug>/.claude/CODING_STANDARDS.md (Term |
+# Context | Meaning | Why it is not translated). La faccia tech di una voce
+# dice quale delle due: tech.domain_language: false = identificatore inglese,
+# nessuna riga da dichiarare; true = il termine resta com'è nel codice e
+# DEVE comparire in quella tabella, con lo stesso spelling e lo stesso
+# contesto. Il framework non scrive mai in apps/: la riga mancante la
+# propone come bozza (tech.alignment[].proposed_row) e la aggiunge il team
+# tech nel repo dell'app.
+#
+# Chi scrive (scrittura DIRETTA, nessuna approvazione: dato di riferimento
+# condiviso, come product-lines.yaml):
 #   - init-governance-project crea il file vuoto (terms: []);
-#   - prd-draft, idea-intake, inbox-triage propongono termini nuovi quando un
-#     artefatto li usa e un lettore esterno potrebbe non conoscerli, e li
-#     scrivono ALLA CONFERMA del PM in conversazione.
-# Scrittura DIRETTA, nessuna approvazione: dato di riferimento condiviso, come
-# product-lines.yaml.
+#   - la skill glossary (modalità annota) registra ogni parola chiave decisa,
+#     ALLA CONFERMA del PM in conversazione — richiamata da prd-draft,
+#     idea-intake, inbox-triage, discovery-questions, log-ceremony (e dalle
+#     cerimonie che vi delegano), context-intake, o a mano;
+#   - la skill glossary (modalità verifica) scrive solo tech.alignment
+#     (fatto osservato sul codice) e last_checked_at.
+#
+# Una voce non si cancella: se la parola cambia si marca status: deprecated
+# con replaced_by (chi trova il vecchio nome in un documento o nel codice
+# deve poter capire cosa era).
 #
 # Il brief d'iniziativa riporta i termini che usa nella sua sezione "Parole che
 # usiamo" (il lettore del brief non apre questo file): il glossario è la fonte,
 # il brief la copia leggibile.
 
+last_checked_at: null             # ultimo run di `glossary verifica` (data ISO)
+
 terms: []
 # Esempio di voce:
-# - term: ""                  # nome interno
-#   definition: ""            # 1-2 righe comprensibili a un nuovo assunto
-#   external_name: null       # nome verso clienti/utenti, se diverso dall'interno — un PRD per il design usa QUESTO
+# - term: ""                  # la parola chiave decisa, come la usa il PRODOTTO (backlog, brief, PRD). Chiave della voce
+#   status: decided           # decided | deprecated
+#   replaced_by: null         # se deprecated: il term che la sostituisce
+#
+#   # --- Dizionario ---
+#   definition: ""            # cosa significa, 1-3 righe comprensibili a un nuovo assunto (obbligatoria)
+#   example: ""               # una frase d'uso concreta ("il Cedolino di marzo è arrivato dopo il 27")
+#   not_to_confuse_with: []   # termini simili con significato diverso, ciascuno con la differenza in una riga
+#
+#   # --- Keyword: le tre facce ---
+#   business:
+#     name: null              # come la dicono business/stakeholder, se diverso da term (null = uguale)
+#     note: ""                # sfumature d'uso lato business (es. "in Finance indica solo quelle già pagate")
+#   external_name: null       # nome verso clienti/utenti finali, se diverso — un PRD per il design usa QUESTO
+#   tech:
+#     identifier: ""          # nome nel codice (classe/entità/colonna). Inglese di default (audit framework 2.8)
+#     context: ""             # bounded context in cui vale (colonna Context della Domain language); "all" se uno solo
+#     domain_language: false  # true = nel codice resta nella lingua del dominio → va dichiarato nella Domain language
+#     reason_not_translated: ""  # obbligatoria se domain_language: true — perché la parola inglese nomina altro
+#     apps: []                # slug di apps/ in cui il concetto vive
+#     alignment: []           # scritto solo da `glossary verifica`, una voce per app:
+#     # - app: ""
+#     #   status: aligned     # aligned | missing | divergent | not_required | no_audit_framework
+#     #   found: ""           # cosa c'è nella Domain language dell'app (riga trovata), se c'è
+#     #   proposed_row: ""    # bozza di riga per la Domain language, da girare al tech_reference (missing/divergent)
+#     #   checked_at: ""      # data ISO, con il commit dell'app letto
+#     #   commit: ""
 #   aliases: []               # altri nomi in uso in azienda (vecchi nomi di progetto, sigle)
-#   not_to_confuse_with: []   # termini simili con significato diverso
-#   source: ""                # dove è stato definito/deciso
+#
+#   # --- Provenienza ---
+#   decided_by: ""            # chi l'ha decisa (PM, cerimonia, stakeholder) — mai presunto
+#   source: ""                # dove è stata decisa: path cerimonia/decisions.yaml, PRD, guida di discovery, context/…
 #   added_at: ""              # data ISO
+#   updated_at: ""            # data ISO dell'ultima modifica

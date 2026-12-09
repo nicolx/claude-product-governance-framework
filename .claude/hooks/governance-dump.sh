@@ -139,6 +139,7 @@ emit_reference() {
   emit_file "product/reference/reporting-models.yaml"
   emit_file "product/reference/team.yaml"          # offerta di capacità per competenza (capacity_check, slot_plan)
   emit_file "product/reference/test-environments.yaml"   # ambienti e utenti di prova (solo riferimenti, mai credenziali)
+  emit_file "product/reference/glossary.yaml"      # vocabolario condiviso: keyword (prodotto/business/tech) e dizionario
 }
 
 emit_latest_snapshot() {

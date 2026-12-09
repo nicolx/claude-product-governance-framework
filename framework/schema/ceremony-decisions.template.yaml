@@ -35,6 +35,7 @@ decisions:
       idea_ids: []                 # eventuali idee la cui priorità/RICE è stata ridiscussa
       roadmap_snapshot: null        # es. "roadmap/snapshots/2026-W02.yaml", se questa cerimonia lo ha generato
       approval_id: null             # id della voce in product/approvals/pending/ (o decided/) generata da questa decisione
+      glossary_terms: []            # parole chiave decise in cerimonia, annotate in product/reference/glossary.yaml (skill glossary)
 
 retro_notes: ""                    # es. % completamento iterazione precedente, impedimenti — solo per backlog-refinement
 

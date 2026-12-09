@@ -98,6 +98,7 @@ inizializzata) e scaffolda `apps/` e `product/`.
     └── reference/
         ├── product-lines.yaml
         ├── friction-log.yaml
+        ├── glossary.yaml         ← il vocabolario condiviso: ogni parola chiave decisa, con il suo significato (dizionario) e come si dice per prodotto, business e codice — allineato alla Domain language dell'audit framework nelle app (skill glossary)
         ├── stakeholders.yaml     ← identikit condiviso degli stakeholder: cosa gli importa, come vogliono ricevere le informazioni, punti di attenzione come comportamenti osservati (skill stakeholder-profile). Il rapporto di ogni PM con loro sta in .governance/stakeholder-relationships.local.yaml (non tracciato); insieme calibrano le bozze che il PM manda
         ├── review-personas.yaml ← facoltativo: personaggi del panel di revisione dei PRD propri dell'istanza (es. un revisore di compliance di settore), oltre al catalogo del framework (skill prd-review-panel, modalità setup)
         ├── reporting-models.yaml ← quali viste produce l'istanza, per chi, ogni quanto: modelli standard (framework/models/) o aziendali

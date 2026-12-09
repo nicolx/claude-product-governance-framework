@@ -54,6 +54,40 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-glossario-keyword-dizionario · Il glossario annota ogni parola chiave decisa, per prodotto, business e tech
+
+- **Impatto**: migrazione
+- **Cosa cambia**: il glossario (`product/reference/glossary.yaml`)
+  diventa il registro di **ogni parola chiave decisa**, dovunque venga
+  decisa (cerimonie, discovery, PRD, triage, contesto aziendale), annotata
+  nello stesso run con la conferma del PM. Ogni voce è insieme dizionario
+  (significato, esempio, cosa non confondere) e keyword con tre facce:
+  come la dice il prodotto (`term`), il business (`business.name`,
+  `external_name`) e il codice (`tech.identifier` e bounded context).
+  La faccia tech si coordina con l'audit framework: le voci con
+  `tech.domain_language: true` vanno dichiarate nella sezione "Domain
+  language" di `apps/<slug>/.claude/CODING_STANDARDS.md`. Nuova skill
+  `glossary` (`annota` / `verifica` / `mostra`): la verifica segnala voci
+  senza significato o senza faccia tech, parole dei brief non definite,
+  nomi deprecati ancora in uso, e l'allineamento con la Domain language
+  di ogni app, preparando le righe mancanti come bozza per il team tech
+  (il framework non scrive mai in `apps/`). Le voci non si cancellano:
+  `deprecated` + `replaced_by`. `decisions.yaml` delle cerimonie ha il
+  nuovo campo `impacts.glossary_terms`.
+- **Cosa fare nell'istanza**:
+  1. se manca `product/reference/glossary.yaml`, crealo da
+     `framework/schema/glossary.template.yaml` con `terms: []`;
+  2. le voci esistenti restano valide (`term`, `definition`,
+     `external_name`, `aliases`, `not_to_confuse_with`, `source`,
+     `added_at` non cambiano significato); i campi nuovi (`status`,
+     `example`, `business`, `tech`, `decided_by`, `updated_at`) si
+     completano col PM e il referente tecnico, non in massa: proponi un
+     giro di `glossary verifica`, che elenca le voci da completare e, se
+     le app adottano l'audit framework, l'allineamento con la loro
+     Domain language. Aggiungi `last_checked_at: null` in testa al file.
+- **Già a posto se**: `product/reference/glossary.yaml` ha la chiave
+  `last_checked_at` (anche `null`).
+
 ### 2026-12-09-panel-colonna-sezione · I panel di revisione già registrati ricevono la colonna sezione
 
 - **Impatto**: migrazione

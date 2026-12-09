@@ -387,6 +387,12 @@ soli non coprono. In sintesi:
    quell'elemento. Vale indipendentemente dalla classificazione scelta
    sopra (può capitare anche per un elemento che diventa una nuova idea).
 
+6a. **Parole chiave.** Se un elemento, o la conversazione di triage,
+   decide un nome o usa un termine di dominio che il glossario non ha,
+   registralo con la skill `glossary` in modalità `annota` (stessa regola
+   di `idea-intake`, passo 8c), alla conferma del PM — una conferma unica
+   per tutte le parole del giro.
+
 6b. **Credenziali e utenti di prova.** Se un elemento contiene password,
    token, codici o link di accesso, applica la regola di `idea-intake`
    (passo 6, eccezione sulle credenziali): nella copia in `source/` il

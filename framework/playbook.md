@@ -586,7 +586,8 @@ puntatore, che invecchia a ogni rilascio dei team tech. Le skill che
 già risolto? è debito tecnico?), `prd-draft` (l'How), `rice-update`
 (l'Entanglement da ispezione), `path-watch` (le rotte e gli eventi già
 tracciati nel codice), `prd-review-panel` (il revisore IT che controlla
-l'How contro il codice), `jira-sync` Push (la proposta di
+l'How contro il codice), `glossary` in verifica (la Domain language
+dichiarata da ogni app), `jira-sync` Push (la proposta di
 implementazione nella card) — prima di leggerlo eseguono quindi
 `governance-sync.sh apps`, che porta ogni submodule all'ultimo commit
 del suo branch remoto (`submodule.<nome>.branch` in `.gitmodules`,
@@ -2230,8 +2231,9 @@ esiste un dizionario tecnico separato da quello di business: c'è un solo
 vocabolario condiviso. Il glossario di dominio di un'istanza specifica va
 mantenuto in `product/reference/glossary.yaml` (locale, non nel framework
 — è specifico del business di quell'istanza; template
-`framework/schema/glossary.template.yaml`). Il brief riporta i termini che
-usa nella sezione "Parole che usiamo".
+`framework/schema/glossary.template.yaml`), con le regole di "Il
+glossario: ogni parola chiave decisa si annota". Il brief riporta i
+termini che usa nella sezione "Parole che usiamo".
 
 Ultima parte dell'analisi: quali **metriche** impattare. Le KPI scelte
 hanno due funzioni: 1) stabilire qualcosa di misurabile fin da subito che,
@@ -2275,6 +2277,84 @@ approfondimento potrebbe cambiare il RICE Score.
 - [ ] L'How è una sequenza di incrementi atomici (implementabile, testabile e rilasciabile ciascuno da solo), con un primo passo piccolo? Se un incremento non lo è, è dichiarato nei Rischi con il motivo?
 - [ ] Il PRD ha un `tech_reference` (il referente tecnico con cui validare l'How), proposto da `team-fit` e confermato dal PM?
 - [ ] Il ROI atteso è ancora coerente col RICE originale? Se no, il ranking è stato aggiornato nella fonte di verità?
+- [ ] Ogni parola chiave decisa durante l'analisi è nel glossario con significato e le tre facce (prodotto, business, tech), e le righe di Domain language che ne derivano sono state girate al team tech?
+
+## Il glossario: ogni parola chiave decisa si annota
+
+Dare un nome a una cosa è una decisione: orienta come il team tech
+interpreta il requisito, cosa capisce lo stakeholder, e diventa gergo
+aziendale. Per questo il glossario dell'istanza
+(`product/reference/glossary.yaml`) non è un'appendice dei PRD: è il
+registro di **ogni parola chiave decisa**, dovunque sia stata decisa — in
+una cerimonia, in un incontro di discovery, durante la stesura di un PRD,
+al triage di un'idea, leggendo un documento aziendale, in conversazione
+col PM. **La parola si annota nello stesso run in cui viene decisa**, con
+la conferma del PM: rimandarla significa ritrovarla tre mesi dopo scritta
+in tre modi diversi in tre documenti.
+
+**Keyword e dizionario insieme.** Ogni voce ha due parti:
+
+- la **keyword**, con le sue tre facce — come la dice il **prodotto**
+  (`term`: backlog, brief, PRD), come la dice il **business** (gli
+  stakeholder, vendite, finance, legal: `business.name`; i clienti:
+  `external_name`), come si chiama nel **codice** e in quale bounded
+  context (`tech.identifier`, `tech.context`). Quando le tre coincidono
+  basta `term`; quando divergono, la divergenza è proprio ciò che va
+  scritto, perché è lì che nascono i fraintendimenti;
+- il **dizionario**: cosa significa (`definition`, in parole che capisce un
+  nuovo assunto, mai circolare), un esempio d'uso, e cosa non confondere
+  con cosa.
+
+Una parola senza significato non è una voce del glossario: è una parola in
+attesa, e la verifica la segnala.
+
+**Cosa ci va.** Le parole che un lettore esterno — un nuovo assunto, il
+design, uno sviluppatore, uno stakeholder di un'altra funzione — potrebbe
+non conoscere o fraintendere, e quelle su cui l'azienda ha scelto un nome:
+entità e processi del dominio, ruoli utente, sigle, nomi di prodotto e di
+feature, unità di misura di business. Non il vocabolario generico.
+
+**Le parole cambiano, le voci restano.** Una parola sostituita non si
+cancella: passa a `deprecated` con `replaced_by`, e resta tra gli alias
+della nuova — chi trova il vecchio nome in un documento o nel codice deve
+poter capire cosa era.
+
+**Coordinamento con l'audit framework.** Le app in `apps/` possono
+adottare `claude-audit-framework`, che sul codice chiede una cosa precisa
+(criterio 2.8, principio 20): identificatori in inglese, salvo i termini
+di dominio che tradotti perderebbero precisione legale, regolatoria o di
+business — quelli restano nella lingua del dominio e si **dichiarano**
+nella sezione "Domain language" di `apps/<slug>/.claude/CODING_STANDARDS.md`
+(termine, bounded context, significato, perché non si traduce). Non sono
+due dizionari: quella tabella è il **sottoinsieme tech** del glossario di
+governance, le voci con `tech.domain_language: true`. Quindi:
+
+- la faccia tech di una voce applica il test dell'audit — *in questo
+  contesto la parola inglese nomina la stessa cosa?* Sì → identificatore
+  inglese, nessuna riga da dichiarare; no → il termine resta com'è, con il
+  motivo. La scelta la fanno il PM e il referente tecnico;
+- il glossario di governance può essere ampio, la Domain language no:
+  l'audit conta come amnistia una tabella che dichiara parole traducibili.
+  Una voce di business con un identificatore inglese non genera righe;
+- spelling e contesto devono coincidere tra le due: `FatturaElettronica`
+  nel contesto `billing` qui è `FatturaElettronica` nel contesto `billing`
+  là;
+- il framework **non scrive mai in `apps/`**: una riga mancante o
+  divergente diventa una bozza pronta da incollare, che il PM gira al
+  referente tecnico e che il team aggiunge nel repo dell'app;
+- una riga che l'app dichiara e il glossario non ha è una parola decisa
+  dal team tech fuori dal vocabolario condiviso: si porta nel glossario,
+  con la faccia di prodotto e di business chiesta al PM.
+
+**Chi lo fa.** La skill `glossary`: in modalità `annota` registra la
+parola appena decisa (la richiamano `prd-draft`, `idea-intake`,
+`inbox-triage`, `discovery-questions`, `log-ceremony` — e quindi le
+cerimonie — e `context-intake`); in modalità `verifica` controlla che il
+dizionario regga, che i brief usino il vocabolario, che nessun nome
+deprecato sopravviva nei documenti in lavorazione, e l'allineamento con la
+Domain language di ogni app; in modalità `mostra` risponde a "cosa vuol
+dire X?". Scrittura diretta, nessuna approvazione: il glossario è un dato
+di riferimento condiviso, non una decisione di priorità.
 
 ## Team di sviluppo, referente tecnico e staffing di un PRD (`team-fit`)
 

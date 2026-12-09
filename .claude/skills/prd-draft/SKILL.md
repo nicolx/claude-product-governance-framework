@@ -269,9 +269,16 @@ che esiste già. Se è visivo, copialo in `assets/` (passo 6).
 
 10. **Glossario.** Elenca i termini di dominio e le sigle usati nei documenti
     che non sono né in `product/reference/glossary.yaml` né nella sezione
-    "Parole che usiamo" del brief. Proponi le definizioni al PM e, alla
-    conferma, scrivile in entrambi (scrittura diretta). Se il glossario non
-    esiste, crealo da `framework/schema/glossary.template.yaml`.
+    "Parole che usiamo" del brief, più le parole chiave **decise** durante
+    l'intervista (un nome dato a un'entità, a un ruolo, a una feature).
+    Registrale con la skill `glossary` in modalità `annota` (significato +
+    facce di prodotto, business e tech — la faccia tech con il
+    `tech_reference`, applicando il test dell'audit framework), alla
+    conferma del PM, e riportale nella sezione "Parole che usiamo" del
+    brief. Se una parola è nel glossario con un nome diverso da quello usato
+    nei documenti, o è `deprecated`, allinea i documenti al glossario, non
+    il contrario (salvo che il PM decida di rinominarla: allora `annota`
+    depreca la vecchia).
 
 11. **Lettura a freddo** (prompt e procedura in
     `framework/prompts/cold-read.md`). Lancia in parallelo lettori simulati a

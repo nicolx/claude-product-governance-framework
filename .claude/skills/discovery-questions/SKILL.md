@@ -215,7 +215,10 @@ segnalalo e fermati. L'idea deve esistere in `product/ideas/`. Per un'idea
     - `deadline`: una scadenza dichiarata dallo stakeholder si cattura
       (conferma del PM); per un mandate dopo la creazione, proposta
       `mandate_update` in `pending/`;
-    - glossario: termini nuovi, alla conferma del PM;
+    - glossario: ogni parola chiave decisa o chiarita nell'incontro
+      (un nome scelto, un termine dello stakeholder che il team adotta)
+      → skill `glossary` in modalità `annota`, con significato e le tre
+      facce, alla conferma del PM;
     - `context/`: un'informazione di contesto aziendale nuova o in
       contrasto → richiama `context-intake` (conferma esplicita);
     - identikit: un comportamento osservato nell'incontro (cosa ha

@@ -394,9 +394,11 @@ che serve da lì e chiedi solo quello che manca.
    `team-roster` in seguito).
    `product/reference/glossary.yaml` (da
    `framework/schema/glossary.template.yaml`, con `terms: []`) — il
-   vocabolario di dominio dell'istanza; lo popolano `prd-draft`,
-   `idea-intake` e `inbox-triage` man mano che gli artefatti usano termini
-   che un lettore esterno potrebbe non conoscere (alla conferma del PM).
+   vocabolario di dominio dell'istanza (keyword con le facce di prodotto,
+   business e tech, e dizionario); lo popola la skill `glossary`, richiamata
+   da `prd-draft`, `idea-intake`, `inbox-triage`, `discovery-questions`,
+   `log-ceremony` e `context-intake` ogni volta che una parola chiave viene
+   decisa (alla conferma del PM).
    `product/reference/reporting-models.yaml` (da
    `framework/schema/reporting-models.template.yaml`) — le viste
    dichiarate al passo 11, e i modelli aziendali trascritti in

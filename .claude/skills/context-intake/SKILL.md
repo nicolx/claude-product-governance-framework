@@ -153,13 +153,22 @@ domanda in più.
      `pending-approval` a richiamarti (approvazione di un `context_update`),
      scrivi `materiality: material` e azzera `pending_ref`.
 
+6b. **Parole chiave.** Un documento aziendale che **definisce** un
+   termine (un regolamento, un glossario interno, un nuovo nome di
+   prodotto o di processo) o rinomina qualcosa che il glossario ha già:
+   proponi la voce con la skill `glossary` in modalità `annota`, con la
+   definizione citata dalla fonte, alla conferma del PM. In auto-apply
+   (richiamata da `context-watch`, senza PM in conversazione) **non**
+   annotare: elenca le parole candidate nel recap, le registra il PM
+   dopo.
+
 7. **Chiudi con un riepilogo**: quanti elementi processati, quali file di
    contesto creati/aggiornati, e se qualcosa non è stato processato
    (formato non leggibile, ambiguità irrisolta) — lascialo visibile in
    `context/` con una nota, non farlo sparire silenziosamente.
 
 8. **Sincronizza il repo**: esegui
-   `bash .claude/hooks/governance-sync.sh push "context-intake: <file aggiornati>" context/`
+   `bash .claude/hooks/governance-sync.sh push "context-intake: <file aggiornati>" context/ product/reference/glossary.yaml`
    (vedi playbook, "Sincronizzazione dell'istanza (`origin`)"). Il commit
    cattura solo lo stato tracciato: le trascrizioni `context/*.md`, e —
    per il caso 3 — `context/.sources-seen.yaml`. Il file grezzo del

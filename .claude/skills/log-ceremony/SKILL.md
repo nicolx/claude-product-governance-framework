@@ -101,6 +101,18 @@ direttamente, questi passi sono tutto ciò che serve.
    ridiscusse, se è stato generato uno snapshot di roadmap, se è stata
    creata una voce in `approvals/`.
 
+4b. **Parole chiave decise in cerimonia.** Cerca nel materiale i nomi
+   decisi o adottati dal team ("da adesso la chiamiamo…", "lato codice
+   sarà…", un termine dello stakeholder che il team fa suo, una parola
+   che due persone usavano in due sensi e che la cerimonia ha
+   chiarito). Per ciascuna: una `decision` in `decisions.yaml` con
+   `impacts.glossary_terms` valorizzato, e la voce registrata con la
+   skill `glossary` in modalità `annota` — significato e tre facce
+   (prodotto, business, tech: in una cerimonia col team tech la faccia
+   tech di solito si decide lì), `decided_by` la cerimonia, `source` il
+   path di `decisions.yaml`. Le mostri al passo 6 insieme alle altre
+   decisioni: una conferma unica.
+
 5. **Non applicare tu stesso gli impatti.** Se dalla cerimonia emerge che
    il RICE di un'idea va rivisto, lancia (o suggerisci di lanciare)
    `rice-update` — non scrivere direttamente su `idea.yaml`. Se emerge
@@ -171,7 +183,7 @@ direttamente, questi passi sono tutto ciò che serve.
 8. **Chiudi `.run-meta.yaml` e sincronizza il repo.** Imposta in
    `.run-meta.yaml` `status: completed` e `completed_at` (ora corrente),
    poi esegui
-   `bash .claude/hooks/governance-sync.sh push "log-ceremony: <ceremony_type> <periodo>" product/ceremonies/ product/approvals/pending/ product/reports/`
+   `bash .claude/hooks/governance-sync.sh push "log-ceremony: <ceremony_type> <periodo>" product/ceremonies/ product/approvals/pending/ product/reports/ product/reference/glossary.yaml`
    (vedi playbook, "Sincronizzazione dell'istanza (`origin`)"). La skill
    chiamante e le watch che ha richiamato hanno già sincronizzato le
    proprie scritture su `idea.yaml`/`nsm-tracking.yaml` con un commit

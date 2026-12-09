@@ -477,6 +477,16 @@ Fuori da questa modalità, la skill si comporta come descritto nei
    **rimandato** (dillo nel riepilogo), l'intake procede. Con
    `configured: false`/`manuale`, salta senza rumore.
 
+8c. **Parole chiave.** Se il materiale o la conversazione di triage
+   **decidono** un nome (il PM sceglie come chiamare una cosa, o adotta
+   il termine del richiedente) o usano un termine di dominio che un
+   lettore esterno non capirebbe e che il glossario non ha, registralo con
+   la skill `glossary` in modalità `annota` — significato e tre facce
+   (prodotto, business, tech), alla conferma del PM; la faccia tech può
+   restare vuota se all'intake non c'è il referente tecnico. Se il
+   glossario ha già la parola con un altro nome, usa quello nella
+   `summary`. Non in modalità backfill (nessun PM in conversazione).
+
 9. **Non serve passare da `product/approvals/pending/` per la creazione
    di una nuova idea** (a differenza degli aggiornamenti a idee/roadmap
    già esistenti): l'intake è la prima cattura, non ancora una decisione
@@ -495,8 +505,9 @@ Fuori da questa modalità, la skill si comporta come descritto nei
    promemoria di rilanciare `jira-sync`.
 
 10. **Sincronizza il repo**: come ultimo passo, esegui
-    `bash .claude/hooks/governance-sync.sh push "idea-intake: <slug>[, +N unità]" product/ideas/ product/reference/product-lines.yaml`
-    (`product-lines.yaml` cambia solo se il passo 8b ha riallineato una
+    `bash .claude/hooks/governance-sync.sh push "idea-intake: <slug>[, +N unità]" product/ideas/ product/reference/product-lines.yaml product/reference/glossary.yaml`
+    (`glossary.yaml` cambia solo se il passo 8c ha annotato parole;
+    `product-lines.yaml` cambia solo se il passo 8b ha riallineato una
     dashboard per Product Line; altrimenti l'helper lo ignora)
     (vedi playbook, "Sincronizzazione dell'istanza (`origin`)"). Se
     l'helper segnala un push fallito o un disallineamento, riferiscilo nel
