@@ -49,6 +49,8 @@ tickets: []
 #   last_seen_category: ""  # new | indeterminate | done  (status.statusCategory.key — universale su ogni board)
 #   last_seen_assignee: null   # display name o accountId, null se non assegnata
 #   last_seen_flagged: false   # true se il flag "Impediment"/"Flagged" è impostato
+#   last_seen_duedate: null    # duedate della card all'ultimo giro (YYYY-MM-DD), null se assente — serve a
+#                              #   segnalare quando cambia; non si scrive mai sull'idea (playbook, "La provenienza dei campi")
 #   last_polled_at: ""      # ISO del giro in cui è stato letto — il prossimo giro classifica ogni riga del
 #                           #   changelog con created successivo a questo (un evento per riga di stato)
 

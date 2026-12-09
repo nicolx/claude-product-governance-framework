@@ -54,6 +54,25 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-scadenze-divergenti-jira · La scadenza di una card Jira non sovrascrive più quella dell'idea: viene segnalata
+
+- **Impatto**: nessuna
+- **Cosa cambia**: `delivery-watch` e `jira-sync` (Pull) confrontano la
+  `duedate` della card con la scadenza dell'idea (`deadline.due_date`,
+  o `mandate.due_date` per un mandate) e segnalano nel recap quando
+  divergono: alla prima volta che una card viene collegata, e quando la
+  `duedate` sulla card cambia. Non scrivono mai la scadenza dell'idea:
+  la tiene o la cambia il PM (per un mandate, con una proposta
+  `mandate_update`). Prima la divergenza passava inosservata. La coda di
+  `delivery-watch` ricorda l'ultima `duedate` vista
+  (`tickets[].last_seen_duedate`).
+- **Cosa fare nell'istanza**: niente. Il campo nuovo si popola da solo
+  al prossimo giro di `delivery-watch`, che lo tratta come punto di
+  partenza (nessun falso allarme).
+- **Già a posto se**: sempre.
+
+---
+
 ### 2026-12-09-provenienza-e-pending · Le regole su chi decide e chi scrive diventano esplicite nel playbook
 
 - **Impatto**: nessuna

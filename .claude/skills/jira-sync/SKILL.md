@@ -187,6 +187,12 @@ locale, tipicamente prima di generare uno `roadmap-snapshot`.
    `sent` o la esenta (`waived` + motivo suo). Se `delivery-watch` è
    attiva e ha già una voce aperta per la stessa card, riusala — non
    duplicarla.
+   Se la `duedate` del ticket è diversa dalla scadenza dell'idea
+   (`mandate.due_date` per un `mandate`, altrimenti `deadline.due_date`),
+   o l'idea non ne ha, **segnalalo e non scrivere**: la scadenza
+   dell'idea è del PM (playbook, "La provenienza dei campi: ciò che ha
+   detto una persona vince"). Per un `mandate` il riallineamento passa da
+   una proposta `mandate_update`.
 3. Questo aggiornamento è un fatto osservato (stato remoto), non una
    proposta: **non passa dalla coda di approvazione**. Se invece dal
    commento Jira emerge un'informazione che dovrebbe cambiare il RICE o

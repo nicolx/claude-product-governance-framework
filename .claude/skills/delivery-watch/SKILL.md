@@ -313,7 +313,8 @@ e le label (item non di stato) producono gli eventi indicati sotto.
    pending`.
 
 8. **Aggiorna `tickets[]`** con lo snapshot corrente di ogni ticket
-   letto, e `last_watch` (`run_at`, `tickets_polled`, `connector_status`,
+   letto (compresa la `duedate` in `last_seen_duedate` — tieni da parte
+   il valore precedente: serve al passo 9b), e `last_watch` (`run_at`, `tickets_polled`, `connector_status`,
    `board_jql_status`).
 
 9. **Se il connettore è raggiungibile**, rinfresca `jira.status` e
@@ -324,6 +325,28 @@ e le label (item non di stato) producono gli eventi indicati sotto.
    la valutazione è del PM. Non toccare lo slot né la stima di delivery:
    il prossimo `roadmap-snapshot` usa la data reale di
    `entered_development` come inizio dello slot.
+
+9b. **Scadenze: confronta, non scrivere.** Per ogni idea collegata
+   (esclusa quella appena creata per backfill, la cui scadenza è già
+   un'ipotesi da confermare al triage) confronta la `duedate` della card
+   con la scadenza dell'idea — `mandate.due_date` per un `mandate`,
+   altrimenti `deadline.due_date`. La scadenza dell'idea l'ha dichiarata
+   o confermata il PM: la watch **non la sovrascrive e non la riempie
+   mai** (playbook, "La provenienza dei campi: ciò che ha detto una
+   persona vince"). Segnala nel recap solo ciò che è nuovo:
+   - la card è stata **appena collegata** (passo 6a) e la sua `duedate`
+     è diversa da quella dell'idea, o l'idea non ne ha;
+   - la `duedate` della card è **cambiata** rispetto al
+     `last_seen_duedate` di inizio giro (messa, spostata o tolta) e non
+     coincide con la scadenza dell'idea. Un ticket la cui voce in
+     `tickets[]` non ha ancora il campo (prima vista, o coda scritta
+     prima che esistesse) è baseline, non cambiamento.
+   Le divergenze già segnalate e invariate non si ripetono una per una:
+   una riga con il conteggio. Cosa ne fa il PM non è della watch: per
+   `deadline` la aggiorna in conversazione (con `deadline.note`), per un
+   `mandate` serve una proposta `mandate_update` in `pending/`, oppure
+   tiene la sua data e la card resta com'è (la watch non modifica mai la
+   card).
 
 10. **Recap al PM — SEMPRE**, anche se non c'è nulla:
     - **Eventi nuovi**: raggruppati per card nell'ordine in cui sono
@@ -357,6 +380,9 @@ e le label (item non di stato) producono gli eventi indicati sotto.
       **idee create per backfill** — slug, card, `summary`,
       classificazione e scadenza abbozzate, ed eventuali possibili
       duplicati. Ricorda al PM di rivederle al triage.
+    - **Scadenze divergenti** (passo 9b): `idea_ref` con `summary`,
+      scadenza dell'idea, `duedate` della card (e quella precedente se è
+      cambiata), e cosa può fare il PM. Nessuna scrittura.
     - **Card in sospeso** (`backfill_held[]` `held`): chiave, summary
       della card, motivo in parole semplici, da quando. In un run
       interattivo risolvile adesso con il PM (stesse scelte del triage,
