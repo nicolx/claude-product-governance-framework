@@ -54,6 +54,27 @@ Tipi di impatto:
 
 ---
 
+### 2026-12-09-panel-colonna-sezione · I panel di revisione già registrati ricevono la colonna sezione
+
+- **Impatto**: migrazione
+- **Cosa cambia**: dal 2026-12-09 la tabella dei rilievi di un panel
+  (`.reviews/panel-*.md`) ha la colonna *sezione*: serve a non
+  riproporre un consiglio lasciato dal PM finché la sua sezione del PRD
+  non cambia (voce `2026-12-09-provenienza-nelle-skill`). I panel
+  registrati prima non ce l'hanno: per quei rilievi il confronto è più
+  prudente e un consiglio lasciato può tornare.
+- **Cosa fare nell'istanza**: lanciare `prd-review-panel registri`. Per
+  ogni panel senza colonna, la skill deduce la sezione di ogni rilievo
+  (dal testo, dall'esito e dal PRD di allora), la mostra al PM e la
+  scrive solo dopo la sua conferma; dove non si capisce lascia `—`. Non
+  cambia il testo né l'esito dei rilievi e non lancia panel. In
+  alternativa succede da solo alla prossima passata del panel su ciascun
+  PRD.
+- **Già a posto se**: nessun file `product/prds/*/.reviews/panel-*.md`,
+  oppure tutti hanno la colonna *sezione* nella tabella dei rilievi.
+
+---
+
 ### 2026-12-09-residuo-di-delivery · Quanto manca a finire un'iniziativa ha un campo suo
 
 - **Impatto**: nessuna

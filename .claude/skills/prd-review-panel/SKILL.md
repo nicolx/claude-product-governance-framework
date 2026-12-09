@@ -1,6 +1,6 @@
 ---
 name: prd-review-panel
-description: Raccoglie consigli sui PRD di un'iniziativa da un panel di agenti dalle personalità diverse — il revisore IT che controlla l'How contro il codice reale di apps/, il business scettico che chiede l'evidenza e confronta il PRD con le ipotesi del RICE, e secondo i segnali la voce dell'utente, sicurezza/privacy, lo scettico della misura, esercizio e supporto, finanza, l'avvocato del diavolo (pre-mortem), la lente di uno stakeholder che deve dire sì. Ogni personaggio dà un verdetto e rilievi con gravità; la skill li verifica, fa emergere le tensioni tra personaggi, li presenta al PM che sceglie quali raccogliere, e registra l'esito in .reviews/. Solo consigli: non approva, non boccia, non blocca lo stato del PRD. prd-draft la esegue già dentro la stesura, dopo la lettura a freddo; usala a mano per rivalidare un PRD cambiato, prima di un'approvazione, o per configurare i personaggi dell'istanza (setup).
+description: Raccoglie consigli sui PRD di un'iniziativa da un panel di agenti dalle personalità diverse — il revisore IT che controlla l'How contro il codice reale di apps/, il business scettico che chiede l'evidenza e confronta il PRD con le ipotesi del RICE, e secondo i segnali la voce dell'utente, sicurezza/privacy, lo scettico della misura, esercizio e supporto, finanza, l'avvocato del diavolo (pre-mortem), la lente di uno stakeholder che deve dire sì. Ogni personaggio dà un verdetto e rilievi con gravità; la skill li verifica, fa emergere le tensioni tra personaggi, li presenta al PM che sceglie quali raccogliere, e registra l'esito in .reviews/. Solo consigli: non approva, non boccia, non blocca lo stato del PRD. prd-draft la esegue già dentro la stesura, dopo la lettura a freddo; usala a mano per rivalidare un PRD cambiato, prima di un'approvazione, per configurare i personaggi dell'istanza (setup), o per aggiungere la colonna sezione ai panel registrati prima che esistesse (registri).
 ---
 
 # prd-review-panel
@@ -33,7 +33,10 @@ uscita. Scrive, con scrittura diretta:
 - le **domande per gli stakeholder** che il PM vuole porre, nel registro
   `product/ideas/{slug}/discovery/questions.yaml` (fase `prd_review`);
 - in modalità `setup`, `product/reference/review-personas.yaml`, su
-  richiesta esplicita del PM.
+  richiesta esplicita del PM;
+- la colonna **sezione** nei registri dei panel precedenti che non
+  l'hanno (vedi "Registri dei panel senza la colonna sezione"), su
+  conferma del PM.
 
 Un rilievo che tocca il RICE **non** si risolve qui: si propone
 `rice-update`, che passa da `pending/`.
@@ -67,7 +70,9 @@ Un rilievo che tocca il RICE **non** si risolve qui: si propone
      `rice_history`, `delivery`, `monitoring`, `tech_reference`);
    - `.reviews/` esistenti (letture a freddo e panel precedenti: servono
      al confronto del passo 4 — un rilievo già deciso o già lasciato dal
-     PM non torna come nuovo);
+     PM non torna come nuovo). Se un `panel-*.md` precedente non ha la
+     colonna *sezione* nella tabella dei rilievi, completala prima del
+     confronto (sezione "Registri dei panel senza la colonna sezione");
    - `product/reference/review-personas.yaml` se esiste;
    - `product/reference/stakeholders.yaml` (solo per scegliere ed
      eventualmente costruire una lente di stakeholder);
@@ -148,6 +153,39 @@ Un rilievo che tocca il RICE **non** si risolve qui: si propone
 9. **Sincronizza il repo**:
    `bash .claude/hooks/governance-sync.sh push "prd-review-panel: <slug> iterazione <N>" product/prds/ product/ideas/`
    (aggiungi `product/reference/review-personas.yaml` in setup).
+
+## Registri dei panel senza la colonna sezione
+
+I panel registrati prima che la tabella avesse la colonna *sezione*
+(rilievo → sezione → gravità → raccolto → forma) non permettono il
+confronto per sezione del passo 4. Si completano così, in conversazione:
+
+1. per ogni rilievo della tabella, **deduci** la sezione del PRD a cui si
+   riferisce dal testo del rilievo, dalla forma con cui è stato raccolto
+   (correzione fatta, rischio dichiarato) e dal PRD com'era alla data del
+   panel (`git show <commit del panel>:<prd>`). Usa i titoli delle
+   sezioni del PRD (`## Why`, `## How`, …); se il rilievo riguarda tutto
+   il documento, `(intero PRD)`;
+2. se dal testo non si capisce, **non indovinare**: `—`. Per quel
+   rilievo il confronto del passo 4 resta prudente — torna come nuovo se
+   il PRD è cambiato da allora (la regola di prima);
+3. **mostra al PM** la tabella con le sezioni dedotte, panel per panel,
+   e scrivi solo dopo la sua conferma o correzione (sono un'inferenza:
+   playbook, "La provenienza dei campi: ciò che ha detto una persona
+   vince");
+4. aggiungi la colonna nel file del panel, **senza cambiare nient'altro**
+   (né il testo dei rilievi né il loro esito: è un registro). Nella stessa
+   tabella, i rilievi lasciati restano "no": il valore "già lasciato in
+   iterazione N" vale solo per i panel nuovi;
+5. sincronizza:
+   `bash .claude/hooks/governance-sync.sh push "prd-review-panel: colonna sezione nei panel di <slug>" product/prds/`.
+
+Succede da solo alla prossima passata del panel su quel PRD (passo 1).
+Per farlo su tutti i PRD dell'istanza in una volta: `prd-review-panel
+registri` — scorre `product/prds/*/.reviews/panel-*.md`, completa quelli
+senza colonna PRD per PRD con le conferme del PM, e chiude con un solo
+push (`"prd-review-panel: colonna sezione nei panel registrati"`). Non
+lancia nessun panel.
 
 ## Modalità `setup`: i personaggi dell'istanza
 
